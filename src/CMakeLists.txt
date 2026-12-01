@@ -146,16 +146,26 @@ add_library(web
 target_include_directories(web PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(web api)
 
-# Display layer (depends on api, application)
-add_library(display
-  display/main_window.cpp
-  display/screen_manager.cpp
-)
-target_include_directories(display PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+# Display layer (depends on api, application, requires Qt6)
 if(Qt6_FOUND)
+  add_library(display
+    display/main_window.cpp
+    display/screen_manager.cpp
+    display/screens/sensor_dashboard_screen.cpp
+    display/screens/alarm_screen.cpp
+    display/screens/output_control_screen.cpp
+    display/screens/diagnostics_screen.cpp
+    display/screens/configuration_screen.cpp
+    display/screens/trend_screen.cpp
+  )
+  target_include_directories(display PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
   target_link_libraries(display api application Qt6::Core Qt6::Gui Qt6::Widgets)
+  message(STATUS "Qt6 found - local display (touchscreen) enabled")
 else()
-  target_link_libraries(display api application)
+  # Stub display library when Qt6 not available
+  add_library(display INTERFACE)
+  target_include_directories(display INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+  message(STATUS "Qt6 not found - local display disabled (use web dashboard instead)")
 endif()
 
 # Main executable (composition root, links everything)
