@@ -36,7 +36,7 @@ public:
   const common::UUID& id() const { return id_; }
   const common::UUID& sensor_id() const { return sensor_id_; }
   const common::UUID& output_id() const { return output_id_; }
-  RuleOperator operator_() const { return operator_; }
+  RuleOperator op() const { return op_; }
   float threshold() const { return threshold_; }
   RuleAction action() const { return action_; }
   int priority() const { return priority_; }
@@ -54,7 +54,7 @@ private:
   common::UUID id_;
   common::UUID sensor_id_;
   common::UUID output_id_;
-  RuleOperator operator_;
+  RuleOperator op_;
   float threshold_;
   RuleAction action_;
   int priority_;  // 1-1000
