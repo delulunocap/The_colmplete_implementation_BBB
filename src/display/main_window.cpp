@@ -1,0 +1,1 @@
+// Stub: main_window

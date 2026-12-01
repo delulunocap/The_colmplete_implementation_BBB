@@ -1,0 +1,1 @@
+// Stub: hal_factory

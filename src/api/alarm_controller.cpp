@@ -1,0 +1,1 @@
+// Stub: alarm_controller

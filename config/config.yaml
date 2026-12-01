@@ -1,0 +1,90 @@
+# Bootstrap Configuration - Immutable per deployment
+# This file is loaded once at startup and provides immutable settings.
+# Runtime configuration is stored in SQLite and can be hot-reloaded.
+
+# Database configuration
+database:
+  path: /var/lib/monitoring-control/system.db
+  connection_pool_size: 5
+
+# Web API configuration
+web:
+  port: 8080
+  bind_address: 0.0.0.0
+  enable_cors: true
+  enable_websocket: true
+  websocket_poll_fallback_interval_ms: 1000
+
+# Logging configuration
+logging:
+  level: info  # error, warning, info, debug, trace
+  directory: /var/log/monitoring-control
+  max_file_size_mb: 10
+  max_files: 5
+  console_output: true
+
+# Sensor configuration constraints
+sensors:
+  poll_interval_min_ms: 100
+  poll_interval_default_ms: 1000
+  retry_count: 3
+  retry_interval_ms: 1000
+  offline_threshold_failures: 3
+
+# Output configuration constraints
+outputs:
+  verify_timeout_ms: 1000
+  initialization_safe_state: off  # all outputs initialized OFF on boot
+  manual_command_verify_ms: 1000
+  rule_command_verify_ms: 1000
+
+# Data retention configuration (defaults; can be overridden in runtime config)
+retention:
+  readings_days: 30
+  events_days: 60
+  alarms_days: 90
+  cleanup_interval_hours: 24
+
+# Diagnostics configuration
+diagnostics:
+  refresh_interval_ms: 5000
+  heartbeat_interval_ms: 5000
+  heartbeat_timeout_ms: 30000
+  resource_warning_cpu_percent: 70
+  resource_warning_memory_percent: 60
+  resource_warning_disk_percent: 100  # less than 100 MB free
+
+# Local display configuration (Qt)
+display:
+  width: 800
+  height: 480
+  touch_enabled: true
+  splash_duration_ms: 3000
+  refresh_interval_ms: 100
+
+# API versioning
+api:
+  version: 1.0.0
+  base_path: /api/v1
+  pagination_default: 100
+  pagination_max: 1000
+
+# Optional features
+features:
+  buzzer_enabled: false  # optional alarm buzzer
+  push_notifications_enabled: false  # future feature
+
+# Default thresholds (can be overridden per sensor in runtime config)
+defaults:
+  alarm_critical_threshold_enabled: false
+  alarm_warning_threshold_enabled: false
+  alarm_severity: warning
+
+# System constraints
+system:
+  max_sensors: 500
+  max_outputs: 500
+  max_rules: 1000
+  event_bus_capacity: 10000
+  event_queue_critical_reserve_percent: 20
+  startup_timeout_seconds: 30

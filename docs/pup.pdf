@@ -1,0 +1,796 @@
+BeagleBone Monitoring & Control System
+Architecture & AI Implementation Specification v1.0
+Claude Code Implementation Contract
+Table of Contents
+1. Purpose
+2. Product Scope
+o Included Scope
+o Excluded Scope
+3. Architecture Principles
+4. Technology Stack
+5. Directory Structure
+6. Supported Hardware
+7. Domain Model
+8. Database Schema
+9. Configuration Schema
+10. Event Bus Model
+11. Threading Model
+12. Startup Sequence
+13. Shutdown Sequence
+14. State Models
+15. REST API Contract
+16. API Response Standard
+17. Rule Engine Specification
+18. Logging Specification
+19. Web UI Requirements
+20. Security Model
+21. Persistence Rules
+22. Error Handling Strategy
+23. Testing Requirements
+24. Acceptance Criteria
+25. System Test Cases
+26. Repository Contracts
+27. Business Service Contracts
+28. HAL Contracts
+29. Deployment & Operational Specification
+30. Coding Standards
+31. Performance & Non-Functional Requirements
+32. Architecture Constraints
+33. Future Extensibility Requirements
+34. Definition of Done
+35. Final Instruction to Claude Code
+1. Purpose
+Develop a Linux-based Monitoring and Control System running on BeagleBone that:
+• Acquires data from connected sensors
+• Processes and validates sensor readings
+• Stores operational and historical data
+• Controls hardware outputs and actuators
+• Generates alarms and events
+• Provides diagnostics and troubleshooting
+• Exposes monitoring and configuration through a browser-based user interface
+This document is the authoritative implementation specification.
+All generated code must strictly follow this document.
+2. Product Scope
+Included
+Sensor Monitoring
+• Real-time sensor acquisition
+• Historical data collection
+• Sensor health monitoring
+• Sensor communication monitoring
+• Sensor calibration support
+Output Control
+• GPIO outputs
+• Relay outputs
+• PWM outputs
+• Manual control
+• Automatic rule-based control
+Alarm Management
+• Threshold alarms
+• Communication alarms
+• System health alarms
+• Alarm acknowledgment
+• Alarm history
+Diagnostics
+• CPU monitoring
+• Memory monitoring
+• Disk monitoring
+• Thread monitoring
+• Service monitoring
+• Hardware communication monitoring
+User Interface
+• Dashboard
+• Sensor Management
+• Output Management
+• Alarms
+• Diagnostics
+• Configuration
+• Historical Trends
+Persistence
+• Sensor readings
+• Alarm history
+• Event history
+• Configuration
+• Rules
+• Device inventory
+Excluded (Version 1)
+• Cloud connectivity
+• MQTT
+• OPC-UA
+• Modbus TCP Gateway
+• Machine Learning
+• Predictive Maintenance
+• OTA Updates
+• Multi-node deployment
+• Mobile Application
+• Hard Real-Time Operation
+3. Architecture Principles
+AP-001 Layer Separation
+Presentation
+⇅
+Application Services
+⇅
+Business Logic
+⇅ ▼
+Database HAL
+⇅
+Linux Drivers
+⇅
+Sensors/Actuators
+AP-002 Hardware Independence
+Business layer shall never directly access:
+GPIO
+I2C
+SPI
+UART
+PWM
+Linux Device Drivers
+All hardware access must occur through HAL.
+AP-003 Database Isolation
+Only repositories may access SQLite.
+Forbidden:
+UI → SQLite
+Business → SQLite
+HAL → SQLite
+Required:
+Business
+↓
+Repository
+↓
+SQLite
+AP-004 UI Independence
+Presentation layer shall communicate only through REST APIs.
+AP-005 Configuration Driven
+The system shall not contain hard-coded:
+• Thresholds
+• Sensor addresses
+• GPIO pins
+• Poll intervals
+• Retention policies
+AP-006 Extensibility
+Adding a new sensor type shall not require modification of:
+• Dashboard
+• Rule Engine
+• Alarm Service
+• Database Schema
+4. Technology Stack
+Language
+C++20
+Build System
+CMake
+Database
+SQLite3
+Configuration
+YAML
+Library:
+yaml-cpp
+Logging
+spdlog
+JSON
+nlohmann/json
+Web Framework
+Crow
+Frontend
+HTML
+CSS
+JavaScript
+Chart.js
+5. Directory Structure
+src/
+├── application/
+├── services/
+├── business/
+├── repositories/
+├── database/
+├── hal/
+├── drivers/
+├── models/
+├── api/
+├── web/
+├── diagnostics/
+├── config/
+├── common/
+└── tests/
+config/
+sql/
+web/
+scripts/
+docs/
+6. Supported Hardware
+Sensor Types
+temperature
+humidity
+pressure
+voltage
+current
+digital_input
+analog_input
+custom
+Interfaces
+GPIO
+I2C
+SPI
+UART
+Output Types
+relay
+gpio_output
+pwm_output
+led
+buzzer
+motor
+7. Domain Model
+Sensor
+Attributes:
+id
+name
+type
+interface
+unit
+pollIntervalMs
+enabled
+status
+States:
+ONLINE
+OFFLINE
+ERROR
+DISABLED
+SensorReading
+id
+sensorId
+timestamp
+value
+quality
+Alarm
+id
+severity
+message
+state
+timestamp
+States:
+ACTIVE
+ACKNOWLEDGED
+CLEARED
+OutputDevice
+id
+name
+type
+state
+Rule
+id
+enabled
+condition
+action
+8. Database Schema
+Required tables:
+sensors
+sensor_readings
+alarms
+outputs
+events
+rules
+configuration
+Mandatory indexes:
+sensor_readings(sensor_id)
+sensor_readings(timestamp)
+alarms(state)
+alarms(timestamp)
+events(timestamp)
+9. Configuration Schema
+Configuration file:
+/etc/monitoring-control/config.yaml
+Contains:
+system
+database
+web
+diagnostics
+retention
+logging
+sensors
+outputs
+10. Event Bus Model
+Characteristics
+In-Process
+Asynchronous
+FIFO
+Queue-Based
+Non-Persistent
+Queue Size: 10000
+Event Types
+APPLICATION_STARTED
+APPLICATION_STOPPED
+SENSOR_READING
+ALARM_RAISED
+ALARM_ACKNOWLEDGED
+ALARM_CLEARED
+OUTPUT_CHANGED
+RULE_EXECUTED
+CONFIG_UPDATED
+SYSTEM_HEALTH
+11. Threading Model
+Main Process
+│
+├── Sensor Thread
+├── Event Thread
+├── Database Thread
+├── Control Thread
+├── Diagnostics Thread
+└── Web Server Thread
+Rules
+TH-001
+Only Sensor Thread may read sensors.
+TH-002
+Only Database Thread may write SQLite data.
+TH-003
+Threads communicate through queues.
+TH-004
+Shared mutable state is prohibited.
+12. Startup Sequence
+Load Configuration
+Initialize Logger
+Initialize Database
+Load Persisted Configuration
+Initialize HAL
+Initialize Drivers
+Register Sensors
+Register Outputs
+Load Rules
+Start Threads
+Start Web Server
+Enter RUNNING State
+13. Shutdown Sequence
+Stop Web Server
+Stop Worker Threads
+Flush Event Queue
+Flush Database Queue
+Shutdown HAL
+Exit
+14. State Models
+System State
+INIT
+↓
+CONFIG_LOADING
+↓
+STARTING
+↓
+READY
+↓
+RUNNING
+├─ WARNING
+├─ DEGRADED
+└─ FAULT
+Transition Rules:
+RUNNING → WARNING
+Resource thresholds exceeded
+RUNNING → DEGRADED
+Sensor communication loss
+RUNNING → FAULT
+Critical subsystem failure
+FAULT → STARTING
+Operator restart
+Sensor State
+UNKNOWN
+↓
+ONLINE
+├─ OFFLINE
+├─ ERROR
+└─ DISABLED
+Alarm State
+ACTIVE
+↓
+ACKNOWLEDGED
+↓
+CLEARED
+15. REST API Contract
+Base URL:
+/api/v1
+Sensors
+HTTP
+GET /sensors
+GET /sensors/{id}
+POST /sensors
+PUT /sensors/{id}
+DELETE /sensors/{id}
+Readings
+HTTP
+GET /readings
+Mandatory pagination:
+page
+pageSize
+sensorId
+from
+to
+Maximum:
+pageSize = 1000
+Alarms
+HTTP
+GET /alarms
+POST /alarms/{id}/ack
+Outputs
+HTTP
+GET /outputs
+POST /outputs/{id}/on
+POST /outputs/{id}/off
+Diagnostics
+HTTP
+GET /diagnostics
+16. API Response Standard
+Success
+JSON
+{
+"success": true,
+"data": {},
+"error": null
+}
+Failure
+JSON
+{
+"success": false,
+"data": null,
+"error": {
+"code": "ERROR_CODE",
+"message": "Description"
+}
+}
+17. Rule Engine Specification
+V1 Scope
+Supported:
+Single Sensor Threshold Rules
+Supported Operators:
+>
+<
+>=
+<=
+==
+!=
+Example:
+IF TEMP_001 > 80
+THEN RELAY_1 = ON
+Explicitly Excluded
+AND
+OR
+Nested Expressions
+Multi-Sensor Rules
+Time-Based Rules
+18. Logging Specification
+Format:
+Timestamp | Level | Module | Message
+Levels:
+ERROR
+WARN
+INFO
+DEBUG
+Mandatory Logging:
+Startup
+Shutdown
+Configuration Changes
+Warnings
+Errors
+State Changes
+19. Web UI Requirements
+Dashboard
+Display:
+System State
+Current Sensor Values
+Active Alarms
+Recent Events
+Output States
+Refresh:
+1 second
+Sensors Page
+Actions:
+List
+Create
+Update
+Disable
+Delete
+Sensor Details
+Display:
+Metadata
+Current Value
+History Graph
+Threshold Configuration
+Outputs Page
+Display:
+Output Status
+Output State
+Actions:
+ON
+OFF
+Alarms Page
+Display:
+Active
+Acknowledged
+Historical
+Functions:
+Filter
+Search
+Acknowledge
+Diagnostics Page
+Display:
+CPU
+Memory
+Disk
+Threads
+Application State
+Configuration Page
+Manage:
+Sensors
+Rules
+Thresholds
+Retention
+Logging
+20. Security Model
+Version 1:
+No Authentication
+Single User Deployment
+No RBAC
+No OAuth
+No JWT
+Future enhancement only.
+21. Persistence Rules
+Bootstrap
+YAML = Initial Configuration
+Runtime
+SQLite = Source of Truth
+Outputs
+Startup Safe State:
+OFF
+All outputs must initialize to OFF after restart.
+22. Error Handling Strategy
+Recoverable Errors
+Examples:
+Timeout
+Temporary Communication Loss
+Invalid Sensor Reading
+Action:
+Retry
+Log
+Raise Warning
+Critical Errors
+Examples:
+Startup Failure
+Database Failure
+Configuration Corruption
+Action:
+Raise Alarm
+Enter FAULT State
+Notify Operator
+23. Testing Requirements
+Unit Tests
+Required for:
+Repositories
+HAL
+SensorManager
+RuleEngine
+ControlService
+AlarmService
+DiagnosticsService
+Integration Tests
+Required for:
+Sensor → HAL
+HAL → Driver
+Repository → SQLite
+Services → Repository
+REST API → Services
+Hardware-In-Loop
+Required for:
+GPIO
+I2C
+SPI
+UART
+PWM
+24. Acceptance Criteria
+Startup
+Reaches RUNNING state
+Starts all required threads
+Web server reachable
+Sensors
+Polling functional
+Data stored
+Data displayed
+Alarms
+Generated correctly
+Persisted correctly
+Displayed correctly
+Outputs
+Hardware control functional
+State updates reflected in UI
+APIs
+All documented APIs implemented
+Standard response format used
+Diagnostics
+CPU monitoring
+Memory monitoring
+Disk monitoring
+Architecture
+No direct hardware access outside HAL
+No direct SQLite access outside repositories
+Layered architecture enforced
+25. System Test Cases
+TC-001 Startup
+Expected:
+RUNNING state
+Web server active
+Threads active
+TC-002 Sensor Acquisition
+Expected:
+Reading acquired
+Reading stored
+Event generated
+Dashboard updated
+TC-003 Sensor Failure
+Expected:
+Sensor OFFLINE
+Alarm generated
+Event recorded
+TC-004 Alarm Trigger
+Condition:
+Temperature > Threshold
+Expected:
+Alarm ACTIVE
+Stored
+Visible in UI
+TC-005 Rule Execution
+Condition:
+Threshold exceeded
+Expected:
+Output activated
+Event stored
+State updated
+TC-006 API Compliance
+Expected:
+Valid responses
+Proper error handling
+Pagination supported
+TC-007 Restart Recovery
+Expected:
+Configuration restored
+Data preserved
+Rules restored
+26. Repository Contracts
+Required repositories:
+SensorRepository
+ReadingRepository
+AlarmRepository
+OutputRepository
+RuleRepository
+ConfigurationRepository
+EventRepository
+All repositories:
+Create
+Update
+Delete
+FindById
+FindAll
+Additional query methods as required.
+27. Business Service Contracts
+SensorManager
+Responsibilities:
+Register Sensors
+Poll Sensors
+Validate Readings
+Publish Events
+RuleEngine
+Responsibilities:
+Load Rules
+Evaluate Conditions
+Generate Actions
+AlarmService
+Responsibilities:
+Generate Alarms
+Acknowledge Alarms
+Clear Alarms
+ControlService
+Responsibilities:
+Set Outputs
+Track Output State
+Apply Safe States
+28. HAL Contracts
+Sensor HAL
+Interfaces:
+initialize()
+read()
+healthCheck()
+shutdown()
+Output HAL
+Interfaces:
+initialize()
+setState()
+getState()
+shutdown()
+29. Deployment & Operational Specification
+Install Location
+/opt/monitoring-control/
+Configuration
+/etc/monitoring-control/config.yaml
+Database
+/var/lib/monitoring-control/system.db
+Logs
+/var/log/monitoring-control/
+Systemd Service
+Required:
+monitoring-control.service
+Startup:
+Automatic on boot
+Restart on failure
+30. Coding Standards
+Naming:
+snake_case for functions
+PascalCase for classes
+UPPER_CASE for constants
+Principles:
+Low Coupling
+High Cohesion
+SOLID Principles
+RAII
+Dependency Injection
+31. Performance & Non-Functional Requirements
+UI Response < 1 second
+Alarm Response < 1 second
+Sensor Polling Within Configured Interval
+Event Processing < 500 ms
+Application Startup < 30 seconds
+32. Architecture Constraints
+Forbidden:
+Business Layer → Drivers
+UI → Database
+HAL → SQLite
+Drivers → Business Layer
+Required:
+Presentation
+↓
+Services
+↓
+Business
+↓
+HAL
+↓
+Drivers
+33. Future Extensibility Requirements
+Adding a new sensor shall require:
+New Driver
+New HAL Adapter
+Configuration Update
+Must not require:
+Dashboard Changes
+Rule Engine Changes
+Database Schema Changes
+34. Definition of Done
+Implementation is complete only if:
+Architecture constraints satisfied
+REST APIs implemented
+Web UI implemented
+SQLite persistence implemented
+Event bus implemented
+YAML configuration implemented
+Diagnostics implemented
+Logging implemented
+Unit tests passing
+Integration tests passing
+Hardware abstraction enforced
+All acceptance criteria satisfied
+35. Final Instruction to Claude Code
+Generate a production-quality C++20 application for BeagleBone Linux strictly
+according to this specification.
+Generate:
+• C++20 source code
+• CMake build files
+• SQLite schema
+• YAML configuration
+• REST APIs
+• Web UI
+• Repositories
+• Services
+• HAL layer
+• Drivers
+• Unit tests
+• Integration tests
+• Systemd service
+• Deployment scripts
+• Technical documentation
+Do not:
+• Change the architecture
+• Bypass HAL
+• Access SQLite directly from business logic
+• Add authentication
+• Implement excluded features
+• Introduce alternative architectural patterns

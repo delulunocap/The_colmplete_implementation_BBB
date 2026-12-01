@@ -1,0 +1,1 @@
+// Stub: sensor_manager

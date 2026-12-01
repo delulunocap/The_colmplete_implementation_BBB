@@ -1,0 +1,504 @@
+BeagleBone Monitoring & Control System
+Software Architecture, Requirements and Development Guidelines
+Version: 1.0
+Document Type: High-Level Design (HLD) Foundation
+Target Platform: BeagleBone Linux
+Table of Contents
+1. Purpose
+2. Objectives
+3. Scope of Application
+4. Key Use Cases
+5. High-Level Architecture
+6. Architecture Components and Responsibilities
+7. Architectural Patterns
+8. Functional Requirements
+9. Technology Recommendations
+10. Constraints
+11. Development Standards and Coding Guidelines
+12. Error Handling Strategy
+13. Logging Standards
+14. Testing Requirements
+15. Quality and Compliance Requirements
+16. Recommended Directory Structure
+17. Non-Functional Requirements
+18. Architecture Decisions Summary
+1. Purpose
+Develop a Linux-based application running on BeagleBone that:
+• Collects data from connected sensors
+• Processes and stores sensor readings
+• Controls hardware outputs and actuators
+• Provides monitoring, configuration, alarm management, and diagnostics through a
+GUI or web interface
+• Supports future scalability through a modular and maintainable architecture
+2. Objectives
+The application shall:
+• Monitor physical sensors connected to BeagleBone
+• Process and validate incoming data
+• Control external hardware devices
+• Store operational and historical data
+• Provide visualization through a browser-based interface
+• Generate alarms and events
+• Support diagnostics and troubleshooting
+• Enable future hardware and feature expansion with minimal architectural changes
+3. Scope of Application
+In Scope
+Sensor Management
+• Sensor registration and configuration
+• Periodic sensor data acquisition
+• Support for GPIO, I²C, SPI and UART interfaces
+• Sensor calibration
+• Sensor health monitoring
+• Sensor enable/disable capability
+Data Processing
+• Raw data acquisition
+• Data validation
+• Engineering unit conversion
+• Threshold evaluation
+• Event generation
+• Rule evaluation
+Hardware Control
+• GPIO control
+• Relay control
+• PWM control
+• Manual control actions
+• Automatic control actions
+• Scheduled control operations
+Alarm Management
+• Alarm generation
+• Alarm acknowledgement
+• Alarm clearing
+• Alarm history
+• Alarm severity handling
+Diagnostics
+• CPU monitoring
+• Memory monitoring
+• Storage monitoring
+• Communication diagnostics
+• Application health monitoring
+User Interface
+• Dashboard
+• Monitoring screens
+• Configuration screens
+• Alarm screens
+• Diagnostic screens
+• Historical trend views
+Data Management
+• Sensor data storage
+• Alarm data storage
+• Event storage
+• Configuration storage
+• Diagnostic logging
+Out of Scope
+• Cloud integration
+• OTA updates
+• Mobile applications
+• Machine learning algorithms
+• Distributed systems
+• Multi-node clustering
+• Hard real-time control systems
+4. Key Use Cases
+UC-01 Monitor Sensor Data
+User shall be able to:
+• View live sensor values
+• View communication status
+• View sensor health
+• View historical trends
+UC-02 Configure Sensors
+User shall be able to:
+• Add sensors
+• Remove sensors
+• Modify configuration
+• Configure polling intervals
+• Configure thresholds
+• Configure calibration values
+UC-03 Monitor Alarms
+User shall be able to:
+• View active alarms
+• Acknowledge alarms
+• Review alarm history
+• Filter alarms
+UC-04 Control Outputs
+User shall be able to:
+• Manually activate outputs
+• Manually deactivate outputs
+• Configure automatic actions
+• View output status
+UC-05 Configure Rules
+User shall be able to:
+• Create rules
+• Modify rules
+• Enable/disable rules
+Example:
+IF Temperature > 80°C
+THEN Relay ON
+UC-06 Diagnostics
+User shall be able to:
+• Monitor CPU utilization
+• Monitor memory utilization
+• Monitor storage utilization
+• View communication status
+• Verify system health
+5. High-Level Architecture
+6. Architecture Components and Responsibilities
+Presentation Layer
+Responsible for:
+• Dashboard display
+• Sensor data visualization
+• Alarm visualization
+• Configuration screens
+• Diagnostic screens
+• Trend reporting
+Application Services Layer
+Monitoring Service
+• Monitoring requests
+• Data presentation
+Control Service
+• Output control requests
+• Scheduled controls
+Configuration Service
+• Configuration management
+Alarm Service
+• Alarm lifecycle management
+Diagnostics Service
+• Diagnostic information exposure
+Business Logic Layer
+Sensor Manager
+• Sensor acquisition
+• Validation
+• Sensor state management
+Rule Engine
+• Rule evaluation
+• Threshold processing
+• Action generation
+Event Manager
+• Event creation
+• Event routing
+• Event processing
+Database Layer
+Responsible for storing:
+• Sensor readings
+• Events
+• Alarms
+• Configuration
+• Diagnostic history
+Hardware Abstraction Layer
+Responsible for:
+• Hardware independence
+• Standardized hardware interfaces
+• Isolation of business logic from hardware specifics
+Linux Drivers
+Responsible for:
+• Communication with hardware interfaces
+• Device access
+• Driver-level operations
+Sensors / Actuators
+Responsible for:
+• Physical measurements
+• Physical output execution
+7. Architectural Patterns
+Layered Architecture
+Benefits:
+• Separation of concerns
+• Easier maintenance
+• Better testability
+• Improved scalability
+Event-Driven Architecture
+Used for:
+• Sensor updates
+• Alarm generation
+• Control decisions
+• Diagnostics
+• Notifications
+Observer Pattern
+Used for:
+• Notifications
+• Alarm propagation
+• Dashboard updates
+Factory Pattern
+Used for:
+• Sensor creation
+• Device initialization
+• Interface instantiation
+Strategy Pattern
+Used for:
+• Control algorithms
+• Rule evaluation
+• Processing algorithms
+State Pattern
+Used for system state management.
+8. Functional Requirements
+Sensor Acquisition
+• Acquire sensor data periodically.
+• Support configurable polling intervals.
+• Support GPIO, I²C, SPI and UART communication.
+• Capture timestamped readings.
+• Validate acquired data.
+• Detect sensor communication failures.
+Monitoring
+• Display real-time readings.
+• Display sensor status.
+• Display communication status.
+• Display historical trends.
+• Support filtering and searching of historical data.
+Data Storage
+• Store sensor readings.
+• Store events.
+• Store alarms.
+• Store configuration information.
+• Retain data across reboot.
+Control Functions
+• Support manual output control.
+• Support automatic rule-based control.
+• Support scheduled control.
+• Record execution history.
+Alarm Management
+• Generate alarms.
+• Classify alarm severity.
+• Support acknowledgement.
+• Maintain alarm history.
+• Clear alarms automatically or manually.
+Diagnostics
+• Monitor system resources.
+• Report communication failures.
+• Report application failures.
+• Provide diagnostic information through UI.
+9. Technology Recommendations
+Operating System
+Linux on BeagleBone
+Programming Language
+Architecture shall remain independent of implementation language.
+Suitable implementation options:
+C
+Best suited for:
+• Minimal footprint applications
+• Direct hardware interaction
+• Resource-constrained systems
+C++
+Best suited for:
+• Medium to large applications
+• Modular architecture
+• Long-term maintainability
+Python
+Best suited for:
+• Rapid development
+• Proof of Concept implementations
+• Applications with moderate performance requirements
+Language Selection Guidance
+Simple Embedded System → C
+Medium / Large Application → C++
+Rapid Development / PoC → Python
+Database
+Recommended:
+SQLite
+Reasons:
+• Lightweight
+• Reliable
+• Embedded friendly
+• No dedicated server required
+User Interface
+Recommended:
+Backend : Embedded Web Server
+Frontend: HTML/CSS/JavaScript
+Benefits:
+• Platform independent
+• Browser accessible
+• Easy deployment
+• Easy maintenance
+10. Constraints
+Hardware Constraints
+• Limited CPU resources
+• Limited memory
+• Limited storage
+• Linux GPIO timing limitations
+Software Constraints
+• Continuous operation required
+• Recovery from communication failures
+• Recovery after application restart
+• Minimal resource utilization
+Performance Constraints
+• UI response time < 1 second
+• Sensor polling according to configured interval
+• Timely execution of control actions
+11. Development Standards and Coding Guidelines
+Naming Conventions
+Modules
+Example:
+sensor_manager
+alarm_manager
+rule_engine
+control_service
+diagnostics_service
+Functions
+Example:
+read_sensor()
+process_event()
+evaluate_rule()
+activate_output()
+Variables
+Example:
+sensor_value
+temperature_reading
+relay_state
+alarm_status
+Constants
+Example:
+MAX_SENSOR_COUNT
+DEFAULT_POLL_INTERVAL
+HIGH_TEMP_LIMIT
+Design Principles
+Separation of Concerns
+Each module shall have a single responsibility.
+Example:
+Example:
+Sensor Manager → Acquisition
+Rule Engine → Decisions
+Alarm Service → Alarm Management
+Low Coupling
+Modules shall communicate only through defined interfaces.
+High Cohesion
+Related functionality shall reside within the same module.
+Dependency Direction
+Dependencies shall always flow downward.
+Presentation
+↓
+Services
+↓
+Business
+↓
+HAL
+↓
+Drivers
+Hardware Independence
+Business logic shall not directly access Linux drivers.
+Correct:
+Business
+↓
+HAL
+↓
+Drivers
+Incorrect:
+Business
+↓
+Drivers
+12. Error Handling Strategy
+Recoverable Errors
+Examples:
+• Communication timeout
+• Temporary sensor failure
+• Invalid sensor value
+Actions:
+• Retry operation
+• Log event
+• Raise warning
+Non-Recoverable Errors
+Examples:
+• Corrupted configuration
+• Database failure
+• Application startup failure
+Actions:
+• Log event
+• Raise alarm
+• Enter safe state
+13. Logging Standards
+Log Levels
+ERROR
+WARN
+INFO
+DEBUG
+Log Format
+Timestamp | Severity | Module | Message
+Example:
+2026-11-02 10:10:01 | INFO | SensorMgr | Reading Acquired
+14. Testing Requirements
+Unit Testing
+The following modules shall be independently testable:
+• Sensor Manager
+• Rule Engine
+• Alarm Service
+• Control Service
+• Diagnostics Service
+Integration Testing
+Verify:
+Sensor → Business Logic
+Business → Database
+Business → HAL
+HAL → Drivers
+Hardware-in-Loop Testing
+Verify:
+• Sensor acquisition
+• Output control
+• Communication interfaces
+• Alarm generation
+• Diagnostics
+15. Quality and Compliance Requirements
+Code Reviews
+All production code shall undergo peer review.
+Static Analysis
+Recommended tools:
+For C : cppcheck
+For C++ : clang-tidy, cppcheck
+For Python : pylint, flake8
+Documentation
+Every module shall document:
+• Purpose
+• Interfaces
+• Dependencies
+• Configuration
+• Limitations
+Traceability
+Requirements shall trace to:
+Requirement
+↓
+Architecture Component
+↓
+Implementation Module
+↓
+Test Case
+16. Recommended Directory Structure
+src/
+├── application/
+├── services/
+├── business/
+├── database/
+├── hal/
+├── drivers/
+├── diagnostics/
+├── web/
+├── common/
+└── tests/
+17. Non-Functional Requirements
+Reliability
+• Recover from communication failures
+• Recover after restart
+• Support long-duration operation
+Maintainability
+• Modular architecture
+• Clear interfaces
+• Good documentation
+• Low coupling
+Scalability
+• Add new sensors with minimal changes
+• Add new actuators with minimal changes
+• Extend rule engine capabilities
+Performance
+• Efficient CPU utilization
+• Efficient memory utilization
+• Timely processing of sensor data
+Testability
+• Unit-testable modules
+• Mockable hardware interfaces
+• Isolated component testing
+18. Architecture Decisions Summary
+Area Decision
+Platform BeagleBone Linux
+Programming Language TBD (C / C++ / Python)
+User Interface Web-Based UI
+Database SQLite
+Architecture Style Layered Architecture
+Integration Style Event-Driven
+Hardware Access HAL + Linux Drivers
+Sensor Interfaces GPIO, I²C, SPI, UART
+Control Interfaces GPIO, PWM
+Storage Local Persistent Storage
+Diagnostics Built-In Monitoring & Logging
+Testing Unit + Integration + Hardware-in-Loop

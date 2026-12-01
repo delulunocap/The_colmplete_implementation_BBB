@@ -1,0 +1,1 @@
+// Stub: string_catalog

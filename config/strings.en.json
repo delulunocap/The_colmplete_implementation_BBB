@@ -1,0 +1,164 @@
+{
+  "app": {
+    "name": "Monitoring & Control System",
+    "version": "1.0.0"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "sensor": {
+      "online": "Online",
+      "offline": "Offline",
+      "error": "Error",
+      "unknown": "Unknown",
+      "disabled": "Disabled"
+    },
+    "output": {
+      "on": "On",
+      "off": "Off",
+      "fault": "Fault",
+      "unknown": "Unknown",
+      "disabled": "Disabled"
+    },
+    "alarm": {
+      "count": "Active Alarms"
+    },
+    "system_state": {
+      "running": "Running",
+      "warning": "Warning",
+      "degraded": "Degraded",
+      "fault": "Fault",
+      "initializing": "Initializing",
+      "starting": "Starting"
+    }
+  },
+  "alarm": {
+    "critical": "CRITICAL",
+    "warning": "Warning",
+    "info": "Info",
+    "active": "Active",
+    "acknowledged": "Acknowledged",
+    "cleared": "Cleared",
+    "raised": "Alarm raised",
+    "acknowledged_at": "Acknowledged at",
+    "cleared_at": "Cleared at",
+    "acknowledge_button": "Acknowledge",
+    "history": "Alarm History"
+  },
+  "sensor": {
+    "register": "Register Sensor",
+    "edit": "Edit Sensor",
+    "delete": "Delete Sensor",
+    "name": "Sensor Name",
+    "type": "Type",
+    "unit": "Unit",
+    "polling_interval": "Polling Interval (ms)",
+    "connection": "Connection Interface",
+    "status": "Status",
+    "last_reading": "Last Reading",
+    "last_update": "Last Update",
+    "value": "Value",
+    "quality": "Quality"
+  },
+  "output": {
+    "register": "Register Output",
+    "edit": "Edit Output",
+    "delete": "Delete Output",
+    "name": "Output Name",
+    "type": "Type",
+    "toggle": "Toggle",
+    "turn_on": "Turn On",
+    "turn_off": "Turn Off",
+    "verify": "Verifying...",
+    "verified": "Verified",
+    "verification_failed": "Verification Failed"
+  },
+  "rule": {
+    "create": "Create Rule",
+    "edit": "Edit Rule",
+    "delete": "Delete Rule",
+    "name": "Rule Name",
+    "sensor": "Sensor",
+    "condition": "Condition",
+    "operator_gt": "Greater Than",
+    "operator_lt": "Less Than",
+    "operator_eq": "Equals",
+    "operator_ne": "Not Equals",
+    "operator_gte": "Greater Than or Equal",
+    "operator_lte": "Less Than or Equal",
+    "threshold": "Threshold",
+    "output": "Output",
+    "action": "Action",
+    "action_on": "Turn On",
+    "action_off": "Turn Off",
+    "action_toggle": "Toggle",
+    "priority": "Priority",
+    "enabled": "Enabled",
+    "conflicts": "Conflicts with"
+  },
+  "configuration": {
+    "title": "Configuration",
+    "settings": "Settings",
+    "sensor_management": "Sensor Management",
+    "output_management": "Output Management",
+    "rule_management": "Rule Management",
+    "system_settings": "System Settings",
+    "retention_days": "Retention (days)",
+    "logging_level": "Logging Level",
+    "buzzer_enabled": "Buzzer Enabled",
+    "requires_restart": "Requires Restart"
+  },
+  "diagnostics": {
+    "title": "Diagnostics",
+    "cpu": "CPU",
+    "memory": "Memory",
+    "disk": "Disk",
+    "queue_depth": "Event Queue",
+    "thread_status": "Thread Status",
+    "component_heartbeats": "Component Heartbeats",
+    "alive": "Alive",
+    "missing": "Missing"
+  },
+  "history": {
+    "title": "Historical Data",
+    "trends": "Trends",
+    "export_csv": "Download CSV",
+    "time_range": "Time Range",
+    "range_1h": "1 Hour",
+    "range_6h": "6 Hours",
+    "range_24h": "24 Hours",
+    "range_7d": "7 Days",
+    "range_30d": "30 Days"
+  },
+  "error": {
+    "sensor_offline": "Sensor offline",
+    "sensor_error": "Sensor error",
+    "output_fault": "Output fault",
+    "rule_condition_invalid": "Rule condition invalid",
+    "sensor_not_found": "Sensor not found",
+    "output_not_found": "Output not found",
+    "rule_not_found": "Rule not found",
+    "database_error": "Database error",
+    "validation_error": "Validation error",
+    "unauthorized": "Unauthorized",
+    "internal_error": "Internal server error"
+  },
+  "success": {
+    "saved": "Saved",
+    "created": "Created",
+    "deleted": "Deleted",
+    "updated": "Updated",
+    "operation_complete": "Operation complete"
+  },
+  "ui": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "confirm": "Confirm",
+    "loading": "Loading..."
+  }
+}

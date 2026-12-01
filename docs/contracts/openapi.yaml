@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: Monitoring & Control System API v1
+  version: "1.0.0"
+  description: REST API for Monitoring & Control System
+servers:
+  - url: http://localhost:8080/api/v1
+
+paths:
+  /sensors:
+    get:
+      summary: List sensors
+      responses:
+        '200':
+          description: Success
+    post:
+      summary: Create sensor
+      responses:
+        '201':
+          description: Created
+
+  /sensors/{sensorId}:
+    get:
+      summary: Get sensor
+      parameters:
+        - name: sensorId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+    put:
+      summary: Update sensor
+      responses:
+        '200':
+          description: Updated
+
+  /sensors/{sensorId}/readings:
+    get:
+      summary: Get sensor readings (paginated or CSV export)
+      parameters:
+        - name: sensorId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [json, csv]
+            default: json
+          description: Response format; csv returns raw readings for external analysis
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Start time (ISO 8601)
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: End time (ISO 8601)
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 100
+            maximum: 1000
+        - name: pageNumber
+          in: query
+          schema:
+            type: integer
+            default: 1
+      responses:
+        '200':
+          description: Sensor readings (JSON paginated list or CSV file)
+        '400':
+          description: Invalid parameters or time range
+
+  /alarms:
+    get:
+      summary: List alarms
+      responses:
+        '200':
+          description: Success
+
+  /alarms/{alarmId}/acknowledge:
+    put:
+      summary: Acknowledge alarm
+      responses:
+        '200':
+          description: Success
+
+  /outputs:
+    get:
+      summary: List outputs
+      responses:
+        '200':
+          description: Success
+    post:
+      summary: Create output
+      responses:
+        '201':
+          description: Created
+
+  /outputs/{outputId}/state:
+    put:
+      summary: Set output state
+      parameters:
+        - name: outputId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+
+  /rules:
+    get:
+      summary: List rules
+      responses:
+        '200':
+          description: Success
+    post:
+      summary: Create rule
+      responses:
+        '201':
+          description: Created
+
+  /events:
+    get:
+      summary: Get events
+      responses:
+        '200':
+          description: Success
+
+  /diagnostics:
+    get:
+      summary: Get system diagnostics (CPU, memory, disk, queue, heartbeat)
+      description: Real-time system metrics refreshed every 5 seconds; accessible by all interface users
+      responses:
+        '200':
+          description: System diagnostics including CPU %, memory MB, disk %, event queue depth and max, dropped events, component heartbeats, system state
+        '500':
+          description: Diagnostics collection failed
