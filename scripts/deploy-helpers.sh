@@ -185,7 +185,29 @@ ROLLBACK_EOF
     log_info "Rollback complete"
 }
 
-# 11. Test deployed binary (quick)
+# 11. Test deployed binary via serial (quick)
+test_via_serial() {
+    local tty="${1:-$BOARD_TTY}"
+    local baud="${2:-$BOARD_BAUD}"
+
+    log_info "Testing deployed binary via serial..."
+    log_info "Serial port: $tty @ $baud baud"
+
+    bash "${PROJECT_DIR}/scripts/quick-test-serial.sh" "$tty" "$baud"
+}
+
+# 11b. Comprehensive test via serial
+test_via_serial_full() {
+    local tty="${1:-$BOARD_TTY}"
+    local baud="${2:-$BOARD_BAUD}"
+
+    log_info "Running comprehensive test via serial..."
+    log_info "Serial port: $tty @ $baud baud"
+
+    python3 "${PROJECT_DIR}/scripts/test-via-serial.py" --tty "$tty" --baud "$baud" --verbose
+}
+
+# 11c. Test deployed binary (quick) - Network/SSH
 test_deployed_binary() {
     local binary_path="${1:-/opt/monitoring-control/bin/monitoring-control-system}"
     local board_ip="${2:-$BOARD_IP}"
@@ -254,8 +276,10 @@ Commands:
   view_board_logs           Stream board logs in real-time
   restart_board_service     Restart service on board
   verify_deployment         Quick verification after deployment
-  test_deployed_binary      Quick test of deployed binary
-  test_deployed_binary_full Comprehensive test of deployed system
+  test_via_serial           Quick test via serial connection
+  test_via_serial_full      Comprehensive test via serial (verbose)
+  test_deployed_binary      Quick test of deployed binary (SSH)
+  test_deployed_binary_full Comprehensive test of deployed system (SSH)
   test_board_connectivity   Test ping and web UI connectivity
   quick_deploy              Build, strip, deploy, and start (fastest)
   full_deploy               Full workflow with all checks
@@ -282,7 +306,11 @@ Examples:
   check_board_status
   view_board_logs
 
-  # Test deployed binary
+  # Test deployed binary via serial
+  test_via_serial
+  test_via_serial_full
+
+  # Test deployed binary via SSH/network
   verify_deployment
   test_deployed_binary
   test_deployed_binary_full

@@ -2,9 +2,47 @@
 
 Comprehensive guide for testing the monitoring control system binary on local and remote systems.
 
-## Test Deployed Binary (Easiest)
+## Test Deployed Binary via Serial (Recommended)
 
-Simple one-command testing of deployed binary:
+Test deployed binary directly via serial connection (no network required):
+
+```bash
+# Simple one-command test
+./scripts/quick-test-serial.sh
+
+# Or with specific serial port
+./scripts/quick-test-serial.sh /dev/ttyUSB0 115200
+
+# Or using Python directly
+python3 scripts/test-via-serial.py --tty /dev/ttyUSB0 --verbose
+
+# Or using deployment helpers
+source scripts/deploy-helpers.sh
+test_via_serial
+test_via_serial_full  # Comprehensive with verbose output
+```
+
+**Advantages:**
+- No network setup required
+- Direct serial communication
+- Works immediately after deployment
+- No SSH dependencies
+
+**Tests (via serial):**
+- ✓ Binary exists and executable
+- ✓ Help and version output
+- ✓ Library dependencies
+- ✓ Startup without crashes
+- ✓ Configuration files present
+- ✓ Web assets available
+- ✓ Service status
+- ✓ Running instance check
+- ✓ I2C sensor detection
+- ✓ System resources (memory, disk)
+
+## Test Deployed Binary (Network/SSH)
+
+Simple one-command testing of deployed binary via network:
 
 ```bash
 # Quick test (default)
