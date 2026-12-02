@@ -1,0 +1,240 @@
+#!/bin/bash
+# Helper functions and shortcuts for deployment workflow
+
+# Configuration
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BOARD_TTY="${BOARD_TTY:-/dev/ttyUSB0}"
+BOARD_BAUD="${BOARD_BAUD:-115200}"
+BOARD_IP="${BOARD_IP:-192.168.1.100}"
+BUILD_DIR="${PROJECT_DIR}/build-arm"
+BINARY="${BUILD_DIR}/bin/monitoring-control-system"
+DEPLOY_SCRIPT="${PROJECT_DIR}/scripts/deploy-to-board.py"
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Helper functions
+log_info() {
+    echo -e "${GREEN}[INFO]${NC} $*"
+}
+
+log_warn() {
+    echo -e "${YELLOW}[WARN]${NC} $*"
+}
+
+log_error() {
+    echo -e "${RED}[ERROR]${NC} $*"
+}
+
+# 1. Build for target
+build_for_target() {
+    log_info "Building for ARM target..."
+
+    mkdir -p "${BUILD_DIR}"
+    cd "${BUILD_DIR}"
+
+    if [ ! -f "CMakeCache.txt" ]; then
+        cmake -DCMAKE_BUILD_TYPE=Release \
+               -DENABLE_CROSS_COMPILE=ON \
+               -DENABLE_TESTS=ON \
+               .. || { log_error "CMake configuration failed"; return 1; }
+    fi
+
+    make -j"$(nproc)" || { log_error "Build failed"; return 1; }
+
+    if [ -f "${BINARY}" ]; then
+        log_info "Build successful: ${BINARY}"
+        ls -lh "${BINARY}"
+        return 0
+    else
+        log_error "Binary not found after build"
+        return 1
+    fi
+}
+
+# 2. Strip binary for smaller size
+strip_binary() {
+    if [ ! -f "${BINARY}" ]; then
+        log_error "Binary not found: ${BINARY}"
+        return 1
+    fi
+
+    log_info "Stripping binary..."
+    arm-linux-gnueabihf-strip "${BINARY}" || { log_error "Strip failed"; return 1; }
+
+    log_info "Binary stripped"
+    ls -lh "${BINARY}"
+}
+
+# 3. Deploy to board
+deploy_to_board() {
+    local with_service="$1"
+    local start_service="$2"
+
+    if [ ! -f "${BINARY}" ]; then
+        log_error "Binary not found: ${BINARY}"
+        return 1
+    fi
+
+    log_info "Deploying to board (${BOARD_TTY} @ ${BOARD_BAUD} baud)..."
+
+    local args=(
+        "--tty" "${BOARD_TTY}"
+        "--baud" "${BOARD_BAUD}"
+        "--binary" "${BINARY}"
+        "--config-dir" "${PROJECT_DIR}/config"
+        "--web-dir" "${PROJECT_DIR}/web"
+    )
+
+    if [ "$with_service" = "true" ]; then
+        args+=("--service")
+    fi
+
+    if [ "$start_service" = "true" ]; then
+        args+=("--start")
+    fi
+
+    python3 "${DEPLOY_SCRIPT}" "${args[@]}"
+}
+
+# 4. Check board status
+check_board_status() {
+    log_info "Checking board status..."
+
+    echo "Service status:"
+    ssh root@"${BOARD_IP}" "systemctl status monitoring-system.service" || log_warn "Service check failed"
+
+    echo ""
+    echo "Service logs (last 20 lines):"
+    ssh root@"${BOARD_IP}" "journalctl -u monitoring-system.service -n 20" || log_warn "Log check failed"
+}
+
+# 5. View board logs
+view_board_logs() {
+    log_info "Streaming board logs (Ctrl+C to exit)..."
+    ssh root@"${BOARD_IP}" "journalctl -u monitoring-system.service -f"
+}
+
+# 6. Restart board service
+restart_board_service() {
+    log_info "Restarting service on board..."
+    ssh root@"${BOARD_IP}" "systemctl restart monitoring-system.service"
+    sleep 2
+    check_board_status
+}
+
+# 7. Test board connectivity
+test_board_connectivity() {
+    log_info "Testing board connectivity..."
+
+    if ping -c 1 "${BOARD_IP}" &> /dev/null; then
+        log_info "Board ping successful: ${BOARD_IP}"
+    else
+        log_warn "Board ping failed: ${BOARD_IP}"
+    fi
+
+    if curl -s "http://${BOARD_IP}:8080" > /dev/null; then
+        log_info "Web UI accessible: http://${BOARD_IP}:8080"
+    else
+        log_warn "Web UI not accessible"
+    fi
+}
+
+# 8. Quick deploy (build + deploy + start)
+quick_deploy() {
+    log_info "Quick deploy workflow..."
+
+    build_for_target || return 1
+    strip_binary || return 1
+    deploy_to_board "true" "true" || return 1
+
+    log_info "Quick deploy complete!"
+    sleep 2
+    check_board_status
+}
+
+# 9. Full workflow
+full_deploy() {
+    log_info "Full deployment workflow..."
+
+    build_for_target || return 1
+    strip_binary || return 1
+    test_board_connectivity || return 1
+    deploy_to_board "true" "true" || return 1
+    check_board_status
+
+    log_info "Full deployment complete!"
+}
+
+# 10. Rollback deployment
+rollback_deployment() {
+    log_warn "Rolling back deployment from board..."
+
+    ssh root@"${BOARD_IP}" << 'ROLLBACK_EOF'
+systemctl stop monitoring-system.service 2>/dev/null
+systemctl disable monitoring-system.service 2>/dev/null
+rm -rf /opt/monitoring-control
+rm -f /etc/systemd/system/monitoring-system.service
+systemctl daemon-reload
+echo "Rollback complete"
+ROLLBACK_EOF
+
+    log_info "Rollback complete"
+}
+
+# Display usage
+usage() {
+    cat << EOF
+Deployment Helper Functions
+
+Usage: source deploy-helpers.sh; <command> [options]
+
+Commands:
+  build_for_target          Build monitoring system for ARM target
+  strip_binary              Strip debug symbols from binary
+  deploy_to_board [svc]     Deploy binary to board (optional: service, start)
+  check_board_status        Check board service status and logs
+  view_board_logs           Stream board logs in real-time
+  restart_board_service     Restart service on board
+  test_board_connectivity   Test ping and web UI connectivity
+  quick_deploy              Build, strip, deploy, and start (fastest)
+  full_deploy               Full workflow with all checks
+  rollback_deployment       Remove deployment from board
+
+Environment Variables:
+  BOARD_TTY                 Serial device (default: /dev/ttyUSB0)
+  BOARD_BAUD                Serial baud rate (default: 115200)
+  BOARD_IP                  Board IP address (default: 192.168.1.100)
+
+Examples:
+  source deploy-helpers.sh
+  build_for_target
+  strip_binary
+  deploy_to_board true true
+
+  # Quick deploy workflow
+  quick_deploy
+
+  # Full workflow with checks
+  full_deploy
+
+  # Monitor board
+  check_board_status
+  view_board_logs
+
+  # Troubleshoot
+  test_board_connectivity
+  restart_board_service
+
+EOF
+}
+
+# If sourced with commands, execute them
+if [ $# -gt 0 ]; then
+    "$@"
+elif [ -z "$BASH_SOURCE" ] || [ "$0" = "${BASH_SOURCE[0]}" ]; then
+    usage
+fi
