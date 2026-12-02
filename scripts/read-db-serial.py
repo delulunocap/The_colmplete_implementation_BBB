@@ -71,7 +71,7 @@ class SerialDatabaseReader:
         query_escaped = query.replace("'", "'\\''")
 
         # Build command to run sqlite3 on remote
-        db_path = "/opt/monitoring-control/data/monitoring.db"
+        db_path = "/var/lib/monitoring-control/system.db"
         cmd = f"sqlite3 {db_path} \"{query}\""
 
         result = self.send_cmd(cmd, timeout=5.0, show_output=False)

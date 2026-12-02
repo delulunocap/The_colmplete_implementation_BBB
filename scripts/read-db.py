@@ -14,7 +14,7 @@ from pathlib import Path
 
 class DatabaseReader:
     def __init__(self, db_path=None, verbose=False):
-        self.db_path = db_path or "/opt/monitoring-control/data/monitoring.db"
+        self.db_path = db_path or "/var/lib/monitoring-control/system.db"
         self.verbose = verbose
         self.conn = None
 
@@ -316,7 +316,7 @@ Examples:
 
     parser.add_argument(
         "--db",
-        default="/opt/monitoring-control/data/monitoring.db",
+        default="/var/lib/monitoring-control/system.db",
         help="Path to database file"
     )
     parser.add_argument(
