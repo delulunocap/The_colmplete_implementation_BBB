@@ -184,6 +184,41 @@ ssh root@192.168.1.100 "journalctl -u monitoring-system.service -f"
 ssh root@192.168.1.100 "systemctl restart monitoring-system.service"
 ```
 
+## Testing Deployed Binary
+
+### Quick Test After Deployment
+
+```bash
+# Simple one-command test
+./scripts/test-deployed.sh 192.168.1.100
+
+# Or using deployment helpers
+source scripts/deploy-helpers.sh
+verify_deployment
+test_deployed_binary
+```
+
+### Comprehensive Test
+
+```bash
+# Full diagnostic test
+./scripts/test-deployed.sh 192.168.1.100 /opt/monitoring-control/bin/monitoring-control-system full
+
+# Or
+source scripts/deploy-helpers.sh
+test_deployed_binary_full
+```
+
+### Integration with Deployment
+
+```bash
+# Deploy, then test
+source scripts/deploy-helpers.sh
+quick_deploy  # Build, deploy, start
+verify_deployment  # Quick check
+test_deployed_binary  # Full test
+```
+
 ## Accessing Application
 
 After deployment and service start:

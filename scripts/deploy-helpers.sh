@@ -185,6 +185,60 @@ ROLLBACK_EOF
     log_info "Rollback complete"
 }
 
+# 11. Test deployed binary (quick)
+test_deployed_binary() {
+    local binary_path="${1:-/opt/monitoring-control/bin/monitoring-control-system}"
+    local board_ip="${2:-$BOARD_IP}"
+
+    log_info "Testing deployed binary on $board_ip..."
+    log_info "Binary path: $binary_path"
+
+    python3 "${PROJECT_DIR}/scripts/quick-test.sh" "$binary_path" "$board_ip"
+}
+
+# 12. Test deployed binary (comprehensive)
+test_deployed_binary_full() {
+    local binary_path="${1:-/opt/monitoring-control/bin/monitoring-control-system}"
+    local board_ip="${2:-$BOARD_IP}"
+
+    log_info "Running comprehensive tests on $board_ip..."
+    log_info "Binary path: $binary_path"
+
+    python3 "${PROJECT_DIR}/scripts/test-binary.py" "$binary_path" --remote "$board_ip" --verbose
+}
+
+# 13. Quick verification after deployment
+verify_deployment() {
+    local board_ip="${1:-$BOARD_IP}"
+
+    log_info "Quick deployment verification on $board_ip..."
+
+    # Check service is running
+    log_info "Service status:"
+    ssh root@"${board_ip}" "systemctl is-active monitoring-system.service" && \
+        log_info "✓ Service is running" || log_warn "✗ Service is not running"
+
+    # Check binary is executable
+    log_info "Binary check:"
+    ssh root@"${board_ip}" "test -x /opt/monitoring-control/bin/monitoring-control-system" && \
+        log_info "✓ Binary is executable" || log_warn "✗ Binary not found or not executable"
+
+    # Check web UI
+    log_info "Web UI check:"
+    if ssh root@"${board_ip}" "curl -s -m 2 http://localhost:8080 > /dev/null 2>&1"; then
+        log_info "✓ Web UI is responding"
+    else
+        log_warn "✗ Web UI not responding"
+    fi
+
+    # Check config files exist
+    log_info "Configuration check:"
+    ssh root@"${board_ip}" "test -f /opt/monitoring-control/config/config.yaml" && \
+        log_info "✓ Config files present" || log_warn "✗ Config files missing"
+
+    log_info "Verification complete"
+}
+
 # Display usage
 usage() {
     cat << EOF
@@ -199,6 +253,9 @@ Commands:
   check_board_status        Check board service status and logs
   view_board_logs           Stream board logs in real-time
   restart_board_service     Restart service on board
+  verify_deployment         Quick verification after deployment
+  test_deployed_binary      Quick test of deployed binary
+  test_deployed_binary_full Comprehensive test of deployed system
   test_board_connectivity   Test ping and web UI connectivity
   quick_deploy              Build, strip, deploy, and start (fastest)
   full_deploy               Full workflow with all checks
@@ -224,6 +281,11 @@ Examples:
   # Monitor board
   check_board_status
   view_board_logs
+
+  # Test deployed binary
+  verify_deployment
+  test_deployed_binary
+  test_deployed_binary_full
 
   # Troubleshoot
   test_board_connectivity

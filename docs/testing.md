@@ -2,6 +2,44 @@
 
 Comprehensive guide for testing the monitoring control system binary on local and remote systems.
 
+## Test Deployed Binary (Easiest)
+
+Simple one-command testing of deployed binary:
+
+```bash
+# Quick test (default)
+./scripts/test-deployed.sh
+
+# Quick test with specific board IP
+./scripts/test-deployed.sh 192.168.1.100
+
+# Comprehensive test
+./scripts/test-deployed.sh 192.168.1.100 /opt/monitoring-control/bin/monitoring-control-system full
+```
+
+This script:
+1. Checks board connectivity (ping)
+2. Verifies SSH access
+3. Runs either quick or comprehensive tests
+4. Reports pass/fail status
+
+## Using Deployment Helpers
+
+After deployment, use the helper functions to test:
+
+```bash
+source scripts/deploy-helpers.sh
+
+# Quick verification
+verify_deployment
+
+# Quick test of deployed binary
+test_deployed_binary
+
+# Comprehensive test of deployed system
+test_deployed_binary_full
+```
+
 ## Quick Test (Bash)
 
 Simple and fast testing using bash script:
