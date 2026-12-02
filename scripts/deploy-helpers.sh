@@ -169,7 +169,38 @@ full_deploy() {
     log_info "Full deployment complete!"
 }
 
-# 10. Rollback deployment
+# 10. Stop existing services on board
+stop_existing_services() {
+    local board_ip="${1:-$BOARD_IP}"
+
+    log_warn "Stopping existing sensor applications on $board_ip..."
+
+    ssh root@"${board_ip}" << 'STOP_EOF'
+# Stop all existing services that might use I2C
+systemctl stop bh1750-monitor 2>/dev/null || true
+systemctl stop sensor-monitor 2>/dev/null || true
+systemctl stop bbb-sensor 2>/dev/null || true
+systemctl stop sensor-integrated 2>/dev/null || true
+systemctl stop monitoring-system 2>/dev/null || true
+
+# Disable from auto-start
+systemctl disable bh1750-monitor 2>/dev/null || true
+systemctl disable sensor-monitor 2>/dev/null || true
+systemctl disable bbb-sensor 2>/dev/null || true
+systemctl disable sensor-integrated 2>/dev/null || true
+systemctl disable monitoring-system 2>/dev/null || true
+
+# Kill any stray processes
+pkill -f bh1750 2>/dev/null || true
+pkill -f sensor 2>/dev/null || true
+
+echo "Services stopped"
+STOP_EOF
+
+    log_info "Existing services stopped"
+}
+
+# 10b. Rollback deployment
 rollback_deployment() {
     log_warn "Rolling back deployment from board..."
 
@@ -283,6 +314,7 @@ Commands:
   test_board_connectivity   Test ping and web UI connectivity
   quick_deploy              Build, strip, deploy, and start (fastest)
   full_deploy               Full workflow with all checks
+  stop_existing_services    Stop existing I2C sensor apps (BBB_Sensor_Projet)
   rollback_deployment       Remove deployment from board
 
 Environment Variables:
