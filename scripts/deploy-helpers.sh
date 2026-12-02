@@ -112,10 +112,70 @@ check_board_status() {
     ssh root@"${BOARD_IP}" "journalctl -u monitoring-system.service -n 20" || log_warn "Log check failed"
 }
 
-# 5. View board logs
+# 5. View board logs (SSH)
 view_board_logs() {
-    log_info "Streaming board logs (Ctrl+C to exit)..."
+    log_info "Streaming board logs via SSH (Ctrl+C to exit)..."
     ssh root@"${BOARD_IP}" "journalctl -u monitoring-system.service -f"
+}
+
+# 5b. View logs via serial
+view_logs_serial() {
+    local option="${1:-}"
+    local tty="${2:-$BOARD_TTY}"
+    local baud="${3:-$BOARD_BAUD}"
+
+    log_info "Viewing logs via serial ($tty @ $baud)..."
+
+    if [ -z "$option" ]; then
+        python3 "${PROJECT_DIR}/scripts/view-logs-serial.py" --tty "$tty" --baud "$baud"
+    else
+        python3 "${PROJECT_DIR}/scripts/view-logs-serial.py" --tty "$tty" --baud "$baud" "$option"
+    fi
+}
+
+# 5c. Stream logs via serial (follow mode)
+stream_logs_serial() {
+    local tty="${1:-$BOARD_TTY}"
+    local baud="${2:-$BOARD_BAUD}"
+
+    log_info "Streaming logs via serial (Ctrl+C to exit)..."
+    python3 "${PROJECT_DIR}/scripts/view-logs-serial.py" --tty "$tty" --baud "$baud" --follow
+}
+
+# 5d. View error logs
+view_error_logs() {
+    local method="${1:-serial}"
+
+    if [ "$method" = "ssh" ]; then
+        log_info "Viewing ERROR logs via SSH..."
+        ssh root@"${BOARD_IP}" "journalctl -u monitoring-system.service | grep ERROR"
+    else
+        log_info "Viewing ERROR logs via serial..."
+        python3 "${PROJECT_DIR}/scripts/view-logs-serial.py" --tty "$BOARD_TTY" --baud "$BOARD_BAUD" --level ERROR
+    fi
+}
+
+# 5e. View sensor logs
+view_sensor_logs() {
+    local method="${1:-serial}"
+
+    if [ "$method" = "ssh" ]; then
+        log_info "Viewing SENSOR logs via SSH..."
+        ssh root@"${BOARD_IP}" "journalctl -u monitoring-system.service | grep -E 'BH1750|sensor|i2c|lux'"
+    else
+        log_info "Viewing SENSOR logs via serial..."
+        python3 "${PROJECT_DIR}/scripts/view-logs-serial.py" --tty "$BOARD_TTY" --baud "$BOARD_BAUD" --sensor
+    fi
+}
+
+# 5f. Save logs to file
+save_logs_to_file() {
+    local output_file="${1:-logs_$(date +%Y%m%d_%H%M%S).txt}"
+    local tty="${2:-$BOARD_TTY}"
+    local baud="${3:-$BOARD_BAUD}"
+
+    log_info "Saving logs to $output_file..."
+    python3 "${PROJECT_DIR}/scripts/view-logs-serial.py" --tty "$tty" --baud "$baud" --save "$output_file"
 }
 
 # 6. Restart board service
@@ -304,7 +364,12 @@ Commands:
   strip_binary              Strip debug symbols from binary
   deploy_to_board [svc]     Deploy binary to board (optional: service, start)
   check_board_status        Check board service status and logs
-  view_board_logs           Stream board logs in real-time
+  view_board_logs           Stream board logs via SSH
+  view_logs_serial          View logs via serial connection
+  stream_logs_serial        Stream logs via serial (follow mode)
+  view_error_logs           View only error logs
+  view_sensor_logs          View sensor-specific logs
+  save_logs_to_file         Save all logs to a file
   restart_board_service     Restart service on board
   verify_deployment         Quick verification after deployment
   test_via_serial           Quick test via serial connection
@@ -334,9 +399,16 @@ Examples:
   # Full workflow with checks
   full_deploy
 
-  # Monitor board
+  # Monitor board (via SSH)
   check_board_status
   view_board_logs
+
+  # View logs (via serial)
+  view_logs_serial
+  stream_logs_serial
+  view_error_logs
+  view_sensor_logs
+  save_logs_to_file logs.txt
 
   # Test deployed binary via serial
   test_via_serial
