@@ -61,6 +61,7 @@ target_link_libraries(repositories common models database)
 # HAL layer (depends on common, models)
 add_library(hal
   hal/hal_factory.cpp
+  hal/bh1750_hal.cpp
 )
 target_include_directories(hal PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(hal common models)
@@ -72,6 +73,7 @@ add_library(drivers
   drivers/spi_driver.cpp
   drivers/uart_driver.cpp
   drivers/pwm_driver.cpp
+  drivers/bh1750_driver.cpp
 )
 target_include_directories(drivers PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(drivers hal)
