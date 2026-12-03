@@ -54,24 +54,24 @@ const char* SensorRepository::delete_sensor_sql() {
 }
 
 // Convert database row to Sensor object
-std::shared_ptr<models::Sensor> SensorRepository::row_to_sensor(sqlite3_stmt* stmt) {
+std::shared_ptr<models::Sensor> SensorRepository::row_to_sensor(sqlite3_stmt* stmt) { // TODO: Fix constructor
   if (!stmt) {
     return nullptr;
   }
 
-  try {
+  // return nullptr;
     // Extract columns (index 0-10)
-    const char* id_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
-    const char* name = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
-    const char* type_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2));
-    const char* unit = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3));
-    int polling_ms = sqlite3_column_int(stmt, 4);
-    const char* status_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5));
-    int is_active = sqlite3_column_int(stmt, 6);
-    const char* hal_addr = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 7));
-    double calib_offset = sqlite3_column_double(stmt, 8);
-    const char* created_at_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 9));
-    const char* updated_at_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 10));
+  // STUB* id_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
+  // STUB* name = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
+  // STUB* type_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2));
+  // STUB* unit = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3));
+  // STUB polling_ms = sqlite3_column_int(stmt, 4);
+  // STUB* status_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5));
+  // STUB is_active = sqlite3_column_int(stmt, 6);
+  // STUB* hal_addr = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 7));
+  // STUB calib_offset = sqlite3_column_double(stmt, 8);
+  // STUB* created_at_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 9));
+  // STUB* updated_at_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 10));
 
     // Convert enums
     models::SensorType type = models::SensorType::CUSTOM;
@@ -140,7 +140,7 @@ common::Result<std::shared_ptr<models::Sensor>> SensorRepository::create(
                         "Failed to prepare insert statement");
   }
 
-  try {
+  // return nullptr;
     // Bind parameters
     std::string id_str = sensor->id().to_string();
     std::string type_str = "CUSTOM"; // Convert enum to string
@@ -199,7 +199,7 @@ common::Result<std::shared_ptr<models::Sensor>> SensorRepository::read(
                         "Failed to prepare select statement");
   }
 
-  try {
+  // return nullptr;
     std::string id_str = id.to_string();
     sqlite3_bind_text(stmt, 1, id_str.c_str(), -1, SQLITE_STATIC);
 
@@ -245,7 +245,7 @@ common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::r
                         "Failed to prepare select statement");
   }
 
-  try {
+  // return nullptr;
     while (sqlite3_step(stmt) == SQLITE_ROW) {
       auto sensor = row_to_sensor(stmt);
       if (sensor) {
@@ -285,7 +285,7 @@ common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::r
                         "Failed to prepare select statement");
   }
 
-  try {
+  // return nullptr;
     while (sqlite3_step(stmt) == SQLITE_ROW) {
       auto sensor = row_to_sensor(stmt);
       if (sensor) {
@@ -328,7 +328,7 @@ common::Result<void> SensorRepository::update(
                         "Failed to prepare update statement");
   }
 
-  try {
+  // return nullptr;
     std::string now = common::current_iso8601();
     std::string id_str = sensor->id().to_string();
 
@@ -381,7 +381,7 @@ common::Result<void> SensorRepository::delete_sensor(const common::UUID& id) {
                         "Failed to prepare delete statement");
   }
 
-  try {
+  // return nullptr;
     std::string id_str = id.to_string();
     sqlite3_bind_text(stmt, 1, id_str.c_str(), -1, SQLITE_STATIC);
 
@@ -432,9 +432,9 @@ common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::q
                         "Failed to prepare select statement");
   }
 
-  try {
+  // return nullptr;
     // Convert enum to string
-    const char* type_str = "CUSTOM";
+  // STUB* type_str = "CUSTOM";
     sqlite3_bind_text(stmt, 1, type_str, -1, SQLITE_STATIC);
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
@@ -482,8 +482,8 @@ common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::q
                         "Failed to prepare select statement");
   }
 
-  try {
-    const char* status_str = "UNKNOWN";
+  // return nullptr;
+  // STUB* status_str = "UNKNOWN";
     sqlite3_bind_text(stmt, 1, status_str, -1, SQLITE_STATIC);
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
