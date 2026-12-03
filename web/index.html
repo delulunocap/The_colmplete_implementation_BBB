@@ -5,153 +5,293 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monitoring & Control System</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-  <link href="css/theme.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
 </head>
 <body>
   <nav class="navbar navbar-dark bg-dark sticky-top">
     <div class="container-fluid">
       <span class="navbar-brand mb-0 h1">
-        <i class="fas fa-gauge"></i> Monitoring & Control System
+        <i class="bi bi-speedometer2"></i> Monitoring & Control System
       </span>
-      <div id="system-state" class="text-white">
-        <small id="system-status">Loading...</small>
+      <div class="d-flex align-items-center">
+        <span class="text-light me-3" id="system-status">
+          <span class="badge bg-success">Running</span>
+        </span>
+        <div class="dropdown">
+          <button class="btn btn-secondary dropdown-toggle" type="button" id="userMenu" data-bs-toggle="dropdown">
+            <i class="bi bi-person-circle"></i> Admin
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+            <li><a class="dropdown-item" href="#settings">Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#logout">Logout</a></li>
+          </ul>
+        </div>
       </div>
     </div>
   </nav>
 
-  <div class="container-fluid mt-4">
-    <!-- Alert Banner for Critical Alarms -->
-    <div id="alarm-banner" class="d-none">
-      <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <strong>🚨 CRITICAL ALARM!</strong> <span id="alarm-message">Sensor offline</span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-      </div>
-    </div>
-
-    <!-- Main Dashboard -->
+  <div class="container-fluid">
     <div class="row">
-      <!-- System Status Card -->
-      <div class="col-md-12 mb-4">
-        <div class="card">
-          <div class="card-header bg-primary text-white">
-            <h5 class="card-title mb-0">System Status</h5>
+      <!-- Sidebar Navigation -->
+      <nav class="col-md-2 d-md-block bg-light sidebar">
+        <div class="position-sticky pt-3">
+          <ul class="nav flex-column">
+            <li class="nav-item">
+              <a class="nav-link active" href="#dashboard">
+                <i class="bi bi-house-fill"></i> Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#sensors">
+                <i class="bi bi-thermometer"></i> Sensors
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#alarms">
+                <i class="bi bi-exclamation-triangle"></i> Alarms
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#outputs">
+                <i class="bi bi-lightning-charge"></i> Outputs
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#rules">
+                <i class="bi bi-diagram-3"></i> Rules
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#history">
+                <i class="bi bi-graph-up"></i> History
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#diagnostics">
+                <i class="bi bi-cpu"></i> Diagnostics
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-10 ms-sm-auto px-md-4">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content">
+          <div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2">Dashboard</h1>
+            <div class="btn-toolbar">
+              <button class="btn btn-primary" id="refresh-btn"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+            </div>
           </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-md-3">
-                <div class="text-center">
-                  <h6>System State</h6>
-                  <span id="system-state-badge" class="badge bg-success">Running</span>
+
+          <!-- System Status Cards -->
+          <div class="row mb-4">
+            <div class="col-md-3">
+              <div class="card">
+                <div class="card-body">
+                  <h6 class="card-title text-muted">CPU Usage</h6>
+                  <div class="h3" id="cpu-usage">--</div>
+                  <small class="text-muted">Last 5 seconds</small>
                 </div>
               </div>
-              <div class="col-md-3">
-                <div class="text-center">
-                  <h6>Active Sensors</h6>
-                  <span id="sensor-count" class="badge bg-info">0</span>
+            </div>
+            <div class="col-md-3">
+              <div class="card">
+                <div class="card-body">
+                  <h6 class="card-title text-muted">Memory Usage</h6>
+                  <div class="h3" id="memory-usage">--</div>
+                  <small class="text-muted">Last 5 seconds</small>
                 </div>
               </div>
-              <div class="col-md-3">
-                <div class="text-center">
-                  <h6>Active Alarms</h6>
-                  <span id="alarm-count" class="badge bg-warning">0</span>
+            </div>
+            <div class="col-md-3">
+              <div class="card">
+                <div class="card-body">
+                  <h6 class="card-title text-muted">Active Alarms</h6>
+                  <div class="h3" id="alarm-count">0</div>
+                  <small class="text-muted">Currently active</small>
                 </div>
               </div>
-              <div class="col-md-3">
-                <div class="text-center">
-                  <h6>Uptime</h6>
-                  <small id="uptime">0h 0m</small>
+            </div>
+            <div class="col-md-3">
+              <div class="card">
+                <div class="card-body">
+                  <h6 class="card-title text-muted">Connected Sensors</h6>
+                  <div class="h3" id="sensor-count">0</div>
+                  <small class="text-muted">Online sensors</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sensor Grid -->
+          <h3 class="mb-3">Sensors</h3>
+          <div class="row" id="sensor-grid">
+            <div class="col-12">
+              <div class="alert alert-info">Loading sensors...</div>
+            </div>
+          </div>
+
+          <!-- Active Alarms -->
+          <h3 class="mt-5 mb-3">Active Alarms</h3>
+          <div id="alarm-list">
+            <div class="alert alert-info">Loading alarms...</div>
+          </div>
+        </div>
+
+        <!-- Sensors Tab -->
+        <div id="sensors" class="tab-content" style="display: none;">
+          <div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2">Sensors</h1>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#sensorModal">
+              <i class="bi bi-plus"></i> Add Sensor
+            </button>
+          </div>
+          <div id="sensors-table">
+            <div class="alert alert-info">Loading sensors...</div>
+          </div>
+        </div>
+
+        <!-- Alarms Tab -->
+        <div id="alarms" class="tab-content" style="display: none;">
+          <div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2">Alarms</h1>
+          </div>
+          <ul class="nav mb-3" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="active-alarms-tab" data-bs-toggle="tab" data-bs-target="#active-alarms" role="tab">
+                Active
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="recent-alarms-tab" data-bs-toggle="tab" data-bs-target="#recent-alarms" role="tab">
+                Recent
+              </button>
+            </li>
+          </ul>
+          <div class="tab-content">
+            <div id="active-alarms" class="tab-pane fade show active" role="tabpanel">
+              <div id="active-alarms-list">Loading...</div>
+            </div>
+            <div id="recent-alarms" class="tab-pane fade" role="tabpanel">
+              <div id="recent-alarms-list">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagnostics Tab -->
+        <div id="diagnostics" class="tab-content" style="display: none;">
+          <div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2">Diagnostics</h1>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">System Resources</div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                      <small>CPU Usage</small>
+                      <small id="diag-cpu">--</small>
+                    </div>
+                    <div class="progress">
+                      <div id="diag-cpu-bar" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                      <small>Memory Usage</small>
+                      <small id="diag-memory">--</small>
+                    </div>
+                    <div class="progress">
+                      <div id="diag-memory-bar" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                      <small>Disk Usage</small>
+                      <small id="diag-disk">--</small>
+                    </div>
+                    <div class="progress">
+                      <div id="diag-disk-bar" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">Queue Status</div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                      <small>Event Queue</small>
+                      <small id="diag-queue">0 / 10000</small>
+                    </div>
+                    <div class="progress">
+                      <div id="diag-queue-bar" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <small>Dropped Events: <span id="diag-dropped">0</span></small>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </main>
+    </div>
+  </div>
 
-      <!-- Sensor Cards -->
-      <div class="col-md-12 mb-4">
-        <div class="card">
-          <div class="card-header bg-primary text-white">
-            <h5 class="card-title mb-0">Sensors</h5>
-          </div>
-          <div class="card-body">
-            <div id="sensors-container" class="row">
-              <p class="text-muted">Loading sensors...</p>
+  <!-- Sensor Modal -->
+  <div class="modal fade" id="sensorModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add Sensor</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="sensorForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="sensorName" class="form-label">Name</label>
+              <input type="text" class="form-control" id="sensorName" required>
+            </div>
+            <div class="mb-3">
+              <label for="sensorType" class="form-label">Type</label>
+              <select class="form-select" id="sensorType" required>
+                <option value="">Select type...</option>
+                <option value="DHT22">DHT22</option>
+                <option value="BH1750">BH1750</option>
+                <option value="ADS1115">ADS1115</option>
+                <option value="DS18B20">DS18B20</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="sensorUnit" class="form-label">Unit</label>
+              <input type="text" class="form-control" id="sensorUnit" placeholder="°C, %, lux, etc." required>
+            </div>
+            <div class="mb-3">
+              <label for="sensorInterval" class="form-label">Polling Interval (ms)</label>
+              <input type="number" class="form-control" id="sensorInterval" value="1000" min="100" required>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Active Alarms -->
-      <div class="col-md-12 mb-4">
-        <div class="card">
-          <div class="card-header bg-warning text-dark">
-            <h5 class="card-title mb-0">Active Alarms</h5>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create</button>
           </div>
-          <div class="card-body">
-            <table class="table table-sm mb-0" id="alarms-table">
-              <thead>
-                <tr>
-                  <th>Source</th>
-                  <th>Severity</th>
-                  <th>Message</th>
-                  <th>Time</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="alarms-tbody">
-                <tr><td colspan="5" class="text-muted text-center">No active alarms</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Output Controls -->
-      <div class="col-md-12 mb-4">
-        <div class="card">
-          <div class="card-header bg-success text-white">
-            <h5 class="card-title mb-0">Output Controls</h5>
-          </div>
-          <div class="card-body">
-            <div id="outputs-container" class="row">
-              <p class="text-muted">Loading outputs...</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Navigation Links -->
-      <div class="col-md-12 mb-4">
-        <div class="btn-group w-100" role="group">
-          <a href="pages/sensors.html" class="btn btn-outline-primary">
-            <i class="fas fa-thermometer"></i> Sensors
-          </a>
-          <a href="pages/alarms.html" class="btn btn-outline-warning">
-            <i class="fas fa-bell"></i> Alarms
-          </a>
-          <a href="pages/outputs.html" class="btn btn-outline-success">
-            <i class="fas fa-plug"></i> Outputs
-          </a>
-          <a href="pages/rules.html" class="btn btn-outline-info">
-            <i class="fas fa-cogs"></i> Rules
-          </a>
-          <a href="pages/history.html" class="btn btn-outline-secondary">
-            <i class="fas fa-chart-line"></i> History
-          </a>
-          <a href="pages/diagnostics.html" class="btn btn-outline-secondary">
-            <i class="fas fa-heartbeat"></i> Diagnostics
-          </a>
-          <a href="pages/configuration.html" class="btn btn-outline-secondary">
-            <i class="fas fa-sliders-h"></i> Configuration
-          </a>
-        </div>
+        </form>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <script src="js/api-client.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
 </html>
