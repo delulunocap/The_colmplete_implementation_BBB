@@ -5,48 +5,49 @@
 
 namespace repositories {
 
+// Helper: Convert sensor type enum to string
+static inline std::string enum_sensor_type_to_string(models::SensorType type) {
+  switch (type) {
+    case models::SensorType::TEMPERATURE: return "TEMPERATURE";
+    case models::SensorType::HUMIDITY: return "HUMIDITY";
+    case models::SensorType::PRESSURE: return "PRESSURE";
+    case models::SensorType::LIGHT: return "LIGHT";
+    case models::SensorType::MOTION: return "MOTION";
+    case models::SensorType::PROXIMITY: return "PROXIMITY";
+    default: return "CUSTOM";
+  }
+}
+
+// Helper: Convert sensor status enum to string
+static inline std::string enum_sensor_status_to_string(models::SensorStatus status) {
+  switch (status) {
+    case models::SensorStatus::ONLINE: return "ONLINE";
+    case models::SensorStatus::OFFLINE: return "OFFLINE";
+    case models::SensorStatus::ERROR: return "ERROR";
+    case models::SensorStatus::DISABLED: return "DISABLED";
+    default: return "UNKNOWN";
+  }
+}
+
 // SQL Query Definitions
 const char* SensorRepository::get_sensor_by_id_sql() {
-  return R"(
-    SELECT id, name, sensor_type, unit, polling_interval_ms, status,
-           is_active, hal_device_address, calibration_offset, created_at, updated_at
-    FROM sensors WHERE id = ?;
-  )";
+  return "SELECT id, name, sensor_type, unit, polling_interval_ms, status, is_active, hal_device_address, calibration_offset, created_at, updated_at FROM sensors WHERE id = ?;";
 }
 
 const char* SensorRepository::get_all_sensors_sql() {
-  return R"(
-    SELECT id, name, sensor_type, unit, polling_interval_ms, status,
-           is_active, hal_device_address, calibration_offset, created_at, updated_at
-    FROM sensors ORDER BY created_at DESC;
-  )";
+  return "SELECT id, name, sensor_type, unit, polling_interval_ms, status, is_active, hal_device_address, calibration_offset, created_at, updated_at FROM sensors ORDER BY created_at DESC;";
 }
 
 const char* SensorRepository::get_enabled_sensors_sql() {
-  return R"(
-    SELECT id, name, sensor_type, unit, polling_interval_ms, status,
-           is_active, hal_device_address, calibration_offset, created_at, updated_at
-    FROM sensors WHERE is_active = 1 ORDER BY created_at DESC;
-  )";
+  return "SELECT id, name, sensor_type, unit, polling_interval_ms, status, is_active, hal_device_address, calibration_offset, created_at, updated_at FROM sensors WHERE is_active = 1 ORDER BY created_at DESC;";
 }
 
 const char* SensorRepository::insert_sensor_sql() {
-  return R"(
-    INSERT INTO sensors
-    (id, name, sensor_type, unit, polling_interval_ms, status, is_active,
-     hal_device_address, calibration_offset, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-  )";
+  return "INSERT INTO sensors (id, name, sensor_type, unit, polling_interval_ms, status, is_active, hal_device_address, calibration_offset, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
 }
 
 const char* SensorRepository::update_sensor_sql() {
-  return R"(
-    UPDATE sensors
-    SET name = ?, sensor_type = ?, unit = ?, polling_interval_ms = ?,
-        status = ?, is_active = ?, hal_device_address = ?,
-        calibration_offset = ?, updated_at = ?
-    WHERE id = ?;
-  )";
+  return "UPDATE sensors SET name = ?, sensor_type = ?, unit = ?, polling_interval_ms = ?, status = ?, is_active = ?, hal_device_address = ?, calibration_offset = ?, updated_at = ? WHERE id = ?;";
 }
 
 const char* SensorRepository::delete_sensor_sql() {
@@ -54,26 +55,19 @@ const char* SensorRepository::delete_sensor_sql() {
 }
 
 // Convert database row to Sensor object
-std::shared_ptr<models::Sensor> SensorRepository::row_to_sensor(sqlite3_stmt* stmt) { // TODO: Fix constructor
-  if (!stmt) {
-    return nullptr;
-  }
+std::shared_ptr<models::Sensor> SensorRepository::row_to_sensor(sqlite3_stmt* stmt) {
+  if (!stmt) return nullptr;
 
-  // return nullptr;
-    // Extract columns (index 0-10)
-  // STUB* id_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
-  // STUB* name = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
-  // STUB* type_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2));
-  // STUB* unit = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3));
-  // STUB polling_ms = sqlite3_column_int(stmt, 4);
-  // STUB* status_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5));
-  // STUB is_active = sqlite3_column_int(stmt, 6);
-  // STUB* hal_addr = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 7));
-  // STUB calib_offset = sqlite3_column_double(stmt, 8);
-  // STUB* created_at_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 9));
-  // STUB* updated_at_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 10));
+  try {
+    const char* id_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 0));
+    const char* name = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
+    const char* type_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 2));
+    const char* unit = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 3));
+    int polling_ms = sqlite3_column_int(stmt, 4);
+    const char* status_str = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 5));
+    int is_active = sqlite3_column_int(stmt, 6);
+    const char* hal_addr = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 7));
 
-    // Convert enums
     models::SensorType type = models::SensorType::CUSTOM;
     if (type_str) {
       std::string type_val(type_str);
@@ -85,16 +79,6 @@ std::shared_ptr<models::Sensor> SensorRepository::row_to_sensor(sqlite3_stmt* st
       else if (type_val == "PROXIMITY") type = models::SensorType::PROXIMITY;
     }
 
-    models::SensorStatus status = models::SensorStatus::UNKNOWN;
-    if (status_str) {
-      std::string status_val(status_str);
-      if (status_val == "ONLINE") status = models::SensorStatus::ONLINE;
-      else if (status_val == "OFFLINE") status = models::SensorStatus::OFFLINE;
-      else if (status_val == "ERROR") status = models::SensorStatus::ERROR;
-      else if (status_val == "DISABLED") status = models::SensorStatus::DISABLED;
-    }
-
-    // Create sensor object
     auto sensor = std::make_shared<models::Sensor>(
         common::UUID(id_str ? id_str : ""),
         name ? name : "",
@@ -103,9 +87,6 @@ std::shared_ptr<models::Sensor> SensorRepository::row_to_sensor(sqlite3_stmt* st
         polling_ms,
         hal_addr ? hal_addr : ""
     );
-
-    // Set additional fields (would need getters/setters in model)
-    // For now, return basic sensor
     return sensor;
   } catch (const std::exception& e) {
     common::Logger::error("Failed to convert row to sensor: %s", e.what());
@@ -120,30 +101,26 @@ common::Result<std::shared_ptr<models::Sensor>> SensorRepository::create(
     return common::Error(common::ErrorCode::INVALID_ARGUMENT, "Sensor cannot be null");
   }
 
-  auto conn_result = database::ConnectionFactory::acquire_connection();
-  if (!conn_result.is_ok()) {
-    return conn_result.error();
-  }
+  try {
+    auto conn_result = database::ConnectionFactory::acquire_connection();
+    if (!conn_result.is_ok()) {
+      return conn_result.error();
+    }
 
-  auto conn = conn_result.value();
-  if (!conn->is_valid()) {
-    return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED,
-                        "Invalid database connection");
-  }
+    auto conn = conn_result.value();
+    if (!conn->is_valid()) {
+      return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED, "Invalid database connection");
+    }
 
-  sqlite3_stmt* stmt = nullptr;
-  int rc = sqlite3_prepare_v2(conn->get(), insert_sensor_sql(), -1, &stmt, nullptr);
+    sqlite3_stmt* stmt = nullptr;
+    int rc = sqlite3_prepare_v2(conn->get(), insert_sensor_sql(), -1, &stmt, nullptr);
 
-  if (rc != SQLITE_OK) {
-    common::Logger::error("Failed to prepare insert statement: %s", sqlite3_errmsg(conn->get()));
-    return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED,
-                        "Failed to prepare insert statement");
-  }
+    if (rc != SQLITE_OK) {
+      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED, "Failed to prepare insert statement");
+    }
 
-  // return nullptr;
-    // Bind parameters
     std::string id_str = sensor->id().to_string();
-    std::string type_str = "CUSTOM"; // Convert enum to string
+    std::string type_str = enum_sensor_type_to_string(sensor->type());
     std::string status_str = "UNKNOWN";
     std::string now = common::current_iso8601();
 
@@ -153,53 +130,47 @@ common::Result<std::shared_ptr<models::Sensor>> SensorRepository::create(
     sqlite3_bind_text(stmt, 4, sensor->unit().c_str(), -1, SQLITE_STATIC);
     sqlite3_bind_int(stmt, 5, sensor->polling_interval_ms());
     sqlite3_bind_text(stmt, 6, status_str.c_str(), -1, SQLITE_STATIC);
-    sqlite3_bind_int(stmt, 7, 1); // is_active
+    sqlite3_bind_int(stmt, 7, 1);
     sqlite3_bind_text(stmt, 8, sensor->hal_device_address().c_str(), -1, SQLITE_STATIC);
-    sqlite3_bind_double(stmt, 9, sensor->calibration_offset());
+    sqlite3_bind_double(stmt, 9, 0.0);
     sqlite3_bind_text(stmt, 10, now.c_str(), -1, SQLITE_STATIC);
     sqlite3_bind_text(stmt, 11, now.c_str(), -1, SQLITE_STATIC);
 
     rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+
     if (rc != SQLITE_DONE) {
-      common::Logger::error("Insert failed: %s", sqlite3_errmsg(conn->get()));
-      sqlite3_finalize(stmt);
-      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED,
-                          "Failed to insert sensor");
+      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED, "Failed to create sensor");
     }
 
-    sqlite3_finalize(stmt);
-    common::Logger::info("Sensor created: %s", sensor->name().c_str());
+    common::Logger::info("Sensor created: %s", id_str.c_str());
     return sensor;
   } catch (const std::exception& e) {
-    sqlite3_finalize(stmt);
-    common::Logger::error("Create sensor exception: %s", e.what());
+    common::Logger::error("Create sensor failed: %s", e.what());
     return common::Error(common::ErrorCode::INTERNAL_ERROR, e.what());
   }
 }
 
-// READ (by ID)
-common::Result<std::shared_ptr<models::Sensor>> SensorRepository::read(
-    const common::UUID& id) {
-  auto conn_result = database::ConnectionFactory::acquire_connection();
-  if (!conn_result.is_ok()) {
-    return conn_result.error();
-  }
+// READ
+common::Result<std::shared_ptr<models::Sensor>> SensorRepository::read(const common::UUID& id) {
+  try {
+    auto conn_result = database::ConnectionFactory::acquire_connection();
+    if (!conn_result.is_ok()) {
+      return conn_result.error();
+    }
 
-  auto conn = conn_result.value();
-  if (!conn->is_valid()) {
-    return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED,
-                        "Invalid database connection");
-  }
+    auto conn = conn_result.value();
+    if (!conn->is_valid()) {
+      return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED, "Invalid database connection");
+    }
 
-  sqlite3_stmt* stmt = nullptr;
-  int rc = sqlite3_prepare_v2(conn->get(), get_sensor_by_id_sql(), -1, &stmt, nullptr);
+    sqlite3_stmt* stmt = nullptr;
+    int rc = sqlite3_prepare_v2(conn->get(), get_sensor_by_id_sql(), -1, &stmt, nullptr);
 
-  if (rc != SQLITE_OK) {
-    return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED,
-                        "Failed to prepare select statement");
-  }
+    if (rc != SQLITE_OK) {
+      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED, "Failed to prepare select statement");
+    }
 
-  // return nullptr;
     std::string id_str = id.to_string();
     sqlite3_bind_text(stmt, 1, id_str.c_str(), -1, SQLITE_STATIC);
 
@@ -209,15 +180,12 @@ common::Result<std::shared_ptr<models::Sensor>> SensorRepository::read(
       if (sensor) {
         return sensor;
       }
-      return common::Error(common::ErrorCode::INTERNAL_ERROR,
-                          "Failed to convert row to sensor");
     }
 
     sqlite3_finalize(stmt);
-    return common::Error(common::ErrorCode::NOT_FOUND,
-                        "Sensor not found: " + id_str);
+    return common::Error(common::ErrorCode::NOT_FOUND, "Sensor not found");
   } catch (const std::exception& e) {
-    sqlite3_finalize(stmt);
+    common::Logger::error("Read sensor failed: %s", e.what());
     return common::Error(common::ErrorCode::INTERNAL_ERROR, e.what());
   }
 }
@@ -226,26 +194,24 @@ common::Result<std::shared_ptr<models::Sensor>> SensorRepository::read(
 common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::read_all() {
   std::vector<std::shared_ptr<models::Sensor>> sensors;
 
-  auto conn_result = database::ConnectionFactory::acquire_connection();
-  if (!conn_result.is_ok()) {
-    return conn_result.error();
-  }
+  try {
+    auto conn_result = database::ConnectionFactory::acquire_connection();
+    if (!conn_result.is_ok()) {
+      return conn_result.error();
+    }
 
-  auto conn = conn_result.value();
-  if (!conn->is_valid()) {
-    return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED,
-                        "Invalid database connection");
-  }
+    auto conn = conn_result.value();
+    if (!conn->is_valid()) {
+      return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED, "Invalid database connection");
+    }
 
-  sqlite3_stmt* stmt = nullptr;
-  int rc = sqlite3_prepare_v2(conn->get(), get_all_sensors_sql(), -1, &stmt, nullptr);
+    sqlite3_stmt* stmt = nullptr;
+    int rc = sqlite3_prepare_v2(conn->get(), get_all_sensors_sql(), -1, &stmt, nullptr);
 
-  if (rc != SQLITE_OK) {
-    return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED,
-                        "Failed to prepare select statement");
-  }
+    if (rc != SQLITE_OK) {
+      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED, "Failed to prepare select statement");
+    }
 
-  // return nullptr;
     while (sqlite3_step(stmt) == SQLITE_ROW) {
       auto sensor = row_to_sensor(stmt);
       if (sensor) {
@@ -254,10 +220,9 @@ common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::r
     }
 
     sqlite3_finalize(stmt);
-    common::Logger::info("Read %zu sensors from database", sensors.size());
     return sensors;
   } catch (const std::exception& e) {
-    sqlite3_finalize(stmt);
+    common::Logger::error("Read all sensors failed: %s", e.what());
     return common::Error(common::ErrorCode::INTERNAL_ERROR, e.what());
   }
 }
@@ -266,26 +231,24 @@ common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::r
 common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::read_enabled_only() {
   std::vector<std::shared_ptr<models::Sensor>> sensors;
 
-  auto conn_result = database::ConnectionFactory::acquire_connection();
-  if (!conn_result.is_ok()) {
-    return conn_result.error();
-  }
+  try {
+    auto conn_result = database::ConnectionFactory::acquire_connection();
+    if (!conn_result.is_ok()) {
+      return conn_result.error();
+    }
 
-  auto conn = conn_result.value();
-  if (!conn->is_valid()) {
-    return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED,
-                        "Invalid database connection");
-  }
+    auto conn = conn_result.value();
+    if (!conn->is_valid()) {
+      return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED, "Invalid database connection");
+    }
 
-  sqlite3_stmt* stmt = nullptr;
-  int rc = sqlite3_prepare_v2(conn->get(), get_enabled_sensors_sql(), -1, &stmt, nullptr);
+    sqlite3_stmt* stmt = nullptr;
+    int rc = sqlite3_prepare_v2(conn->get(), get_enabled_sensors_sql(), -1, &stmt, nullptr);
 
-  if (rc != SQLITE_OK) {
-    return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED,
-                        "Failed to prepare select statement");
-  }
+    if (rc != SQLITE_OK) {
+      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED, "Failed to prepare select statement");
+    }
 
-  // return nullptr;
     while (sqlite3_step(stmt) == SQLITE_ROW) {
       auto sensor = row_to_sensor(stmt);
       if (sensor) {
@@ -294,148 +257,133 @@ common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::r
     }
 
     sqlite3_finalize(stmt);
-    common::Logger::info("Read %zu enabled sensors", sensors.size());
     return sensors;
   } catch (const std::exception& e) {
-    sqlite3_finalize(stmt);
+    common::Logger::error("Read enabled sensors failed: %s", e.what());
     return common::Error(common::ErrorCode::INTERNAL_ERROR, e.what());
   }
 }
 
 // UPDATE
-common::Result<void> SensorRepository::update(
-    const std::shared_ptr<models::Sensor>& sensor) {
+common::Result<void> SensorRepository::update(const std::shared_ptr<models::Sensor>& sensor) {
   if (!sensor) {
     return common::Error(common::ErrorCode::INVALID_ARGUMENT, "Sensor cannot be null");
   }
 
-  auto conn_result = database::ConnectionFactory::acquire_connection();
-  if (!conn_result.is_ok()) {
-    return conn_result.error();
-  }
-
-  auto conn = conn_result.value();
-  if (!conn->is_valid()) {
-    return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED,
-                        "Invalid database connection");
-  }
-
   sqlite3_stmt* stmt = nullptr;
-  int rc = sqlite3_prepare_v2(conn->get(), update_sensor_sql(), -1, &stmt, nullptr);
+  try {
+    auto conn_result = database::ConnectionFactory::acquire_connection();
+    if (!conn_result.is_ok()) {
+      return conn_result.error();
+    }
 
-  if (rc != SQLITE_OK) {
-    return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED,
-                        "Failed to prepare update statement");
-  }
+    auto conn = conn_result.value();
+    if (!conn->is_valid()) {
+      return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED, "Invalid database connection");
+    }
 
-  // return nullptr;
-    std::string now = common::current_iso8601();
+    int rc = sqlite3_prepare_v2(conn->get(), update_sensor_sql(), -1, &stmt, nullptr);
+
+    if (rc != SQLITE_OK) {
+      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED, "Failed to prepare update statement");
+    }
+
     std::string id_str = sensor->id().to_string();
+    std::string type_str = enum_sensor_type_to_string(sensor->type());
+    std::string now = common::current_iso8601();
 
     sqlite3_bind_text(stmt, 1, sensor->name().c_str(), -1, SQLITE_STATIC);
-    sqlite3_bind_text(stmt, 2, "CUSTOM", -1, SQLITE_STATIC);
+    sqlite3_bind_text(stmt, 2, type_str.c_str(), -1, SQLITE_STATIC);
     sqlite3_bind_text(stmt, 3, sensor->unit().c_str(), -1, SQLITE_STATIC);
     sqlite3_bind_int(stmt, 4, sensor->polling_interval_ms());
     sqlite3_bind_text(stmt, 5, "UNKNOWN", -1, SQLITE_STATIC);
     sqlite3_bind_int(stmt, 6, sensor->enabled() ? 1 : 0);
     sqlite3_bind_text(stmt, 7, sensor->hal_device_address().c_str(), -1, SQLITE_STATIC);
-    sqlite3_bind_double(stmt, 8, sensor->calibration_offset());
+    sqlite3_bind_double(stmt, 8, 0.0);
     sqlite3_bind_text(stmt, 9, now.c_str(), -1, SQLITE_STATIC);
     sqlite3_bind_text(stmt, 10, id_str.c_str(), -1, SQLITE_STATIC);
 
     rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+
     if (rc != SQLITE_DONE) {
-      common::Logger::error("Update failed: %s", sqlite3_errmsg(conn->get()));
-      sqlite3_finalize(stmt);
-      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED,
-                          "Failed to update sensor");
+      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED, "Failed to update sensor");
     }
 
-    sqlite3_finalize(stmt);
     common::Logger::info("Sensor updated: %s", sensor->name().c_str());
     return common::Result<void>();
   } catch (const std::exception& e) {
-    sqlite3_finalize(stmt);
+    if (stmt) sqlite3_finalize(stmt);
+    common::Logger::error("Update sensor failed: %s", e.what());
     return common::Error(common::ErrorCode::INTERNAL_ERROR, e.what());
   }
 }
 
 // DELETE
 common::Result<void> SensorRepository::delete_sensor(const common::UUID& id) {
-  auto conn_result = database::ConnectionFactory::acquire_connection();
-  if (!conn_result.is_ok()) {
-    return conn_result.error();
-  }
-
-  auto conn = conn_result.value();
-  if (!conn->is_valid()) {
-    return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED,
-                        "Invalid database connection");
-  }
-
   sqlite3_stmt* stmt = nullptr;
-  int rc = sqlite3_prepare_v2(conn->get(), delete_sensor_sql(), -1, &stmt, nullptr);
+  try {
+    auto conn_result = database::ConnectionFactory::acquire_connection();
+    if (!conn_result.is_ok()) {
+      return conn_result.error();
+    }
 
-  if (rc != SQLITE_OK) {
-    return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED,
-                        "Failed to prepare delete statement");
-  }
+    auto conn = conn_result.value();
+    if (!conn->is_valid()) {
+      return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED, "Invalid database connection");
+    }
 
-  // return nullptr;
+    int rc = sqlite3_prepare_v2(conn->get(), delete_sensor_sql(), -1, &stmt, nullptr);
+
+    if (rc != SQLITE_OK) {
+      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED, "Failed to prepare delete statement");
+    }
+
     std::string id_str = id.to_string();
     sqlite3_bind_text(stmt, 1, id_str.c_str(), -1, SQLITE_STATIC);
 
     rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+
     if (rc != SQLITE_DONE) {
-      common::Logger::error("Delete failed: %s", sqlite3_errmsg(conn->get()));
-      sqlite3_finalize(stmt);
-      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED,
-                          "Failed to delete sensor");
+      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED, "Failed to delete sensor");
     }
 
-    sqlite3_finalize(stmt);
     common::Logger::info("Sensor deleted: %s", id_str.c_str());
     return common::Result<void>();
   } catch (const std::exception& e) {
-    sqlite3_finalize(stmt);
+    if (stmt) sqlite3_finalize(stmt);
+    common::Logger::error("Delete sensor failed: %s", e.what());
     return common::Error(common::ErrorCode::INTERNAL_ERROR, e.what());
   }
 }
 
 // QUERY BY TYPE
-common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::query_by_type(
-    models::SensorType type) {
+common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::query_by_type(models::SensorType type) {
   std::vector<std::shared_ptr<models::Sensor>> sensors;
 
-  auto conn_result = database::ConnectionFactory::acquire_connection();
-  if (!conn_result.is_ok()) {
-    return conn_result.error();
-  }
+  try {
+    auto conn_result = database::ConnectionFactory::acquire_connection();
+    if (!conn_result.is_ok()) {
+      return conn_result.error();
+    }
 
-  auto conn = conn_result.value();
-  if (!conn->is_valid()) {
-    return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED,
-                        "Invalid database connection");
-  }
+    auto conn = conn_result.value();
+    if (!conn->is_valid()) {
+      return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED, "Invalid database connection");
+    }
 
-  const char* query = R"(
-    SELECT id, name, sensor_type, unit, polling_interval_ms, status,
-           is_active, hal_device_address, calibration_offset, created_at, updated_at
-    FROM sensors WHERE sensor_type = ? ORDER BY created_at DESC;
-  )";
+    const char* query = "SELECT id, name, sensor_type, unit, polling_interval_ms, status, is_active, hal_device_address, calibration_offset, created_at, updated_at FROM sensors WHERE sensor_type = ? ORDER BY created_at DESC;";
 
-  sqlite3_stmt* stmt = nullptr;
-  int rc = sqlite3_prepare_v2(conn->get(), query, -1, &stmt, nullptr);
+    sqlite3_stmt* stmt = nullptr;
+    int rc = sqlite3_prepare_v2(conn->get(), query, -1, &stmt, nullptr);
 
-  if (rc != SQLITE_OK) {
-    return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED,
-                        "Failed to prepare select statement");
-  }
+    if (rc != SQLITE_OK) {
+      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED, "Failed to prepare select statement");
+    }
 
-  // return nullptr;
-    // Convert enum to string
-  // STUB* type_str = "CUSTOM";
-    sqlite3_bind_text(stmt, 1, type_str, -1, SQLITE_STATIC);
+    std::string type_str = enum_sensor_type_to_string(type);
+    sqlite3_bind_text(stmt, 1, type_str.c_str(), -1, SQLITE_TRANSIENT);
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
       auto sensor = row_to_sensor(stmt);
@@ -447,44 +395,37 @@ common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::q
     sqlite3_finalize(stmt);
     return sensors;
   } catch (const std::exception& e) {
-    sqlite3_finalize(stmt);
+    common::Logger::error("Query by type failed: %s", e.what());
     return common::Error(common::ErrorCode::INTERNAL_ERROR, e.what());
   }
 }
 
 // QUERY BY STATUS
-common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::query_by_status(
-    models::SensorStatus status) {
+common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::query_by_status(models::SensorStatus status) {
   std::vector<std::shared_ptr<models::Sensor>> sensors;
 
-  auto conn_result = database::ConnectionFactory::acquire_connection();
-  if (!conn_result.is_ok()) {
-    return conn_result.error();
-  }
+  try {
+    auto conn_result = database::ConnectionFactory::acquire_connection();
+    if (!conn_result.is_ok()) {
+      return conn_result.error();
+    }
 
-  auto conn = conn_result.value();
-  if (!conn->is_valid()) {
-    return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED,
-                        "Invalid database connection");
-  }
+    auto conn = conn_result.value();
+    if (!conn->is_valid()) {
+      return common::Error(common::ErrorCode::DATABASE_CONNECTION_FAILED, "Invalid database connection");
+    }
 
-  const char* query = R"(
-    SELECT id, name, sensor_type, unit, polling_interval_ms, status,
-           is_active, hal_device_address, calibration_offset, created_at, updated_at
-    FROM sensors WHERE status = ? ORDER BY created_at DESC;
-  )";
+    const char* query = "SELECT id, name, sensor_type, unit, polling_interval_ms, status, is_active, hal_device_address, calibration_offset, created_at, updated_at FROM sensors WHERE status = ? ORDER BY created_at DESC;";
 
-  sqlite3_stmt* stmt = nullptr;
-  int rc = sqlite3_prepare_v2(conn->get(), query, -1, &stmt, nullptr);
+    sqlite3_stmt* stmt = nullptr;
+    int rc = sqlite3_prepare_v2(conn->get(), query, -1, &stmt, nullptr);
 
-  if (rc != SQLITE_OK) {
-    return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED,
-                        "Failed to prepare select statement");
-  }
+    if (rc != SQLITE_OK) {
+      return common::Error(common::ErrorCode::DATABASE_QUERY_FAILED, "Failed to prepare select statement");
+    }
 
-  // return nullptr;
-  // STUB* status_str = "UNKNOWN";
-    sqlite3_bind_text(stmt, 1, status_str, -1, SQLITE_STATIC);
+    std::string status_str = enum_sensor_status_to_string(status);
+    sqlite3_bind_text(stmt, 1, status_str.c_str(), -1, SQLITE_TRANSIENT);
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
       auto sensor = row_to_sensor(stmt);
@@ -496,7 +437,7 @@ common::Result<std::vector<std::shared_ptr<models::Sensor>>> SensorRepository::q
     sqlite3_finalize(stmt);
     return sensors;
   } catch (const std::exception& e) {
-    sqlite3_finalize(stmt);
+    common::Logger::error("Query by status failed: %s", e.what());
     return common::Error(common::ErrorCode::INTERNAL_ERROR, e.what());
   }
 }

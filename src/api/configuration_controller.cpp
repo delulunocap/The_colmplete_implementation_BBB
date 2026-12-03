@@ -1,4 +1,4 @@
-#include "${file}.hpp"
+#include "configuration_controller.hpp"
 
 namespace api {
 

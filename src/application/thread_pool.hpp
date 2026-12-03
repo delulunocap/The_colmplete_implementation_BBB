@@ -3,7 +3,7 @@
 #include "../common/result.hpp"
 #include "../common/logger.hpp"
 #include <thread>
-#include <vector>
+#include <list>
 #include <memory>
 #include <functional>
 #include <atomic>
@@ -39,9 +39,25 @@ class ThreadPool {
     ThreadType type;
     std::unique_ptr<std::thread> thread;
     std::atomic<bool> running{false};
+
+    WorkerThread() : type(ThreadType::SENSOR), running(false) {}
+    WorkerThread(const WorkerThread&) = delete;
+    WorkerThread& operator=(const WorkerThread&) = delete;
+    WorkerThread(WorkerThread&& other) noexcept
+        : type(other.type),
+          thread(std::move(other.thread)),
+          running(other.running.load()) {}
+    WorkerThread& operator=(WorkerThread&& other) noexcept {
+      if (this != &other) {
+        type = other.type;
+        thread = std::move(other.thread);
+        running.store(other.running.load());
+      }
+      return *this;
+    }
   };
 
-  std::vector<WorkerThread> workers_;
+  std::list<WorkerThread> workers_;
   mutable std::mutex pool_lock_;
 
   std::string thread_type_to_string(ThreadType type) const;

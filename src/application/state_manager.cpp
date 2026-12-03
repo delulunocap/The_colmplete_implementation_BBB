@@ -68,7 +68,7 @@ common::Result<void> StateManager::record_heartbeat(
     const std::string& component) {
   std::lock_guard<std::mutex> lock(state_lock_);
   component_heartbeats_[component] = std::chrono::system_clock::now();
-  common::Logger::trace("Heartbeat from: %s", component.c_str());
+  common::Logger::trace("Heartbeat received");
   return common::Result<void>();
 }
 

@@ -1,0 +1,8 @@
+{
+  "inputs": {
+    "spec": "docs/spec.md",
+    "integration": "claude",
+    "speckit_review_spec_verdict": "approve",
+    "speckit_review_plan_verdict": "approve"
+  }
+}

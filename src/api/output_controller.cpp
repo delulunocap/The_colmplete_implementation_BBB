@@ -1,4 +1,4 @@
-#include "${file}.hpp"
+#include "output_controller.hpp"
 
 namespace api {
 

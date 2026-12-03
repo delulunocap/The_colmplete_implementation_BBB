@@ -1,4 +1,4 @@
-#include "${file}.hpp"
+#include "diagnostics_controller.hpp"
 
 namespace api {
 

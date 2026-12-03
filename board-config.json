@@ -1,0 +1,20 @@
+{
+  "cpu_info": {
+    "cores": 1,
+    "model": "ARMv7 Processor rev 2 (v7l)",
+    "bogomips": 298.84,
+    "features": "half thumb fastmult vfp edsp thumbee neon vfpv3 tls vfpd32",
+    "implementer": "0x41",
+    "arch": "7",
+    "current_freq_ghz": 1.0
+  },
+  "os_info": {
+    "kernel": "uname -a\nLinux (none) 6.12.0 #4 SMP Mon Nov 23 15:49:34 IST 2026 armv7l GNU/Linux\n/opt/monitoring-control/bin #",
+    "init_system": "ls /bin/systemd >/dev/null 2>&1 && echo 'systemd' \n|| echo 'minimal'\nminimal\n/opt/monitoring-control/bin #"
+  },
+  "memory": "free -h\n              total        used        free      shared  buff/cache   available\nMem:         478.2M       20.2M      335.4M           0      122.7M      446.7M\nSwap:             0           0           0\n/opt/monitoring-control/bin #",
+  "total_memory": "478.2M",
+  "storage": "df -h /\nFilesystem                Size      Used Available Use% Mounted on\n/dev/root                 6.7G     60.2M      6.3G   1% /\n/opt/monitoring-control/bin #",
+  "root_size": "Size",
+  "network": "ip addr show\n1: lo: <LOOPBACK> mtu 65536 qdisc noop qlen 1000\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n2: sit0@NONE: <NOARP> mtu 1480 qdisc noop qlen 1000\n    link/sit 0.0.0.0 brd 0.0"
+}

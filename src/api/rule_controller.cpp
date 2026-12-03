@@ -1,4 +1,4 @@
-#include "${file}.hpp"
+#include "rule_controller.hpp"
 
 namespace api {
 
