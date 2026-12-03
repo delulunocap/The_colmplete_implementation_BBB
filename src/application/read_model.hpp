@@ -1,49 +1,48 @@
 #pragma once
 
 #include "../common/result.hpp"
-#include "../common/uuid.hpp"
+#include "../models/sensor.hpp"
+#include "../models/sensor_reading.hpp"
+#include "../models/alarm.hpp"
+#include "../models/output_device.hpp"
 #include <memory>
-#include <string>
 #include <vector>
-#include <chrono>
+#include <unordered_map>
+#include <shared_mutex>
 
 namespace application {
 
-struct StateChange {
-  int version;
-  std::chrono::system_clock::time_point timestamp;
-  std::string entity_type;      // "sensor", "alarm", "output", "diagnostic"
-  common::UUID entity_id;
-  std::string change_type;      // "created", "updated", "deleted", "state_changed"
-  std::string data;             // JSON delta
-};
-
 class ReadModel {
-public:
+ public:
   ReadModel();
   ~ReadModel();
 
-  // Versioning
-  int get_current_version() const;
-  void increment_version();
+  std::vector<std::shared_ptr<models::Sensor>> get_sensors() const;
+  std::vector<std::shared_ptr<models::SensorReading>> get_latest_readings()
+      const;
+  std::vector<std::shared_ptr<models::Alarm>> get_active_alarms() const;
+  std::vector<std::shared_ptr<models::OutputDevice>> get_outputs() const;
 
-  // Track changes
-  void record_change(const StateChange& change);
+  common::Result<void> update_sensor(
+      const std::shared_ptr<models::Sensor>& sensor);
+  common::Result<void> update_reading(
+      const std::shared_ptr<models::SensorReading>& reading);
+  common::Result<void> update_alarm(
+      const std::shared_ptr<models::Alarm>& alarm);
+  common::Result<void> update_output(
+      const std::shared_ptr<models::OutputDevice>& output);
 
-  // Query changes since a specific version
-  common::Result<std::vector<StateChange>> get_changes_since(int since_version) const;
+  common::Result<void> clear_cache();
 
-  // Get full snapshot at current version
-  common::Result<std::string> get_snapshot() const;
+ private:
+  std::unordered_map<std::string, std::shared_ptr<models::Sensor>> sensors_;
+  std::unordered_map<std::string, std::shared_ptr<models::SensorReading>>
+      latest_readings_;
+  std::unordered_map<std::string, std::shared_ptr<models::Alarm>> alarms_;
+  std::unordered_map<std::string, std::shared_ptr<models::OutputDevice>>
+      outputs_;
 
-  // Statistics
-  int get_total_changes() const;
-
-private:
-  int current_version_ = 0;
-  std::vector<StateChange> change_log_;
-
-  static constexpr int MAX_CHANGES = 10000;  // Keep last 10K changes
+  mutable std::shared_mutex cache_lock_;
 };
 
-} // namespace application
+}  // namespace application
