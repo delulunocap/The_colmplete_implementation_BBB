@@ -1,47 +1,55 @@
 #pragma once
 
 #include "../common/result.hpp"
-#include "../common/uuid.hpp"
 #include "../models/sensor.hpp"
-#include "../services/monitoring_service.hpp"
+#include "../models/sensor_reading.hpp"
+#include "../repositories/sensor_repository.hpp"
+#include "../repositories/reading_repository.hpp"
 #include "response.hpp"
 #include <memory>
 #include <vector>
-#include <string>
 
 namespace api {
 
 class SensorController {
-public:
-  explicit SensorController(std::shared_ptr<services::MonitoringService> monitoring_service);
+ public:
+  SensorController(std::shared_ptr<repositories::SensorRepository> sensor_repo,
+                   std::shared_ptr<repositories::ReadingRepository> reading_repo);
 
-  // GET /api/v1/sensors - List all sensors (paginated)
-  ApiResponse<std::string> get_sensors(int page = 1, int per_page = 100) const;
+  struct GetSensorsResponse {
+    std::vector<std::shared_ptr<models::Sensor>> sensors;
+    PaginatedResponse pagination;
+  };
 
-  // GET /api/v1/sensors/{id} - Get single sensor
-  ApiResponse<std::string> get_sensor(const std::string& sensor_id) const;
+  struct GetReadingsResponse {
+    std::vector<std::shared_ptr<models::SensorReading>> readings;
+    PaginatedResponse pagination;
+  };
 
-  // POST /api/v1/sensors - Create new sensor
-  ApiResponse<std::string> create_sensor(const std::string& payload) const;
+  ApiResponse<GetSensorsResponse> get_sensors(int page = 1, int page_size = 100);
+  ApiResponse<std::shared_ptr<models::Sensor>> get_sensor(
+      const std::string& sensor_id);
+  ApiResponse<std::shared_ptr<models::Sensor>> create_sensor(
+      const std::shared_ptr<models::Sensor>& sensor);
+  ApiResponse<std::shared_ptr<models::Sensor>> update_sensor(
+      const std::string& sensor_id,
+      const std::shared_ptr<models::Sensor>& sensor);
+  ApiResponse<void> delete_sensor(const std::string& sensor_id);
 
-  // PUT /api/v1/sensors/{id} - Update sensor
-  ApiResponse<std::string> update_sensor(
-    const std::string& sensor_id,
-    const std::string& payload) const;
+  ApiResponse<GetReadingsResponse> get_readings(const std::string& sensor_id,
+                                                 int page = 1,
+                                                 int page_size = 100);
+  ApiResponse<GetReadingsResponse> get_readings_csv(
+      const std::string& sensor_id,
+      const std::string& from_time = "",
+      const std::string& to_time = "");
 
-  // DELETE /api/v1/sensors/{id} - Delete sensor
-  ApiResponse<void> delete_sensor(const std::string& sensor_id) const;
+ private:
+  std::shared_ptr<repositories::SensorRepository> sensor_repo_;
+  std::shared_ptr<repositories::ReadingRepository> reading_repo_;
 
-  // POST /api/v1/sensors/{id}/enable - Enable sensor
-  ApiResponse<void> enable_sensor(const std::string& sensor_id) const;
-
-  // POST /api/v1/sensors/{id}/disable - Disable sensor
-  ApiResponse<void> disable_sensor(const std::string& sensor_id) const;
-
-private:
-  std::shared_ptr<services::MonitoringService> monitoring_service_;
-
-  static std::string sensor_to_json_string(const std::shared_ptr<models::Sensor>& sensor);
+  common::Result<void> validate_sensor(
+      const std::shared_ptr<models::Sensor>& sensor);
 };
 
-} // namespace api
+}  // namespace api

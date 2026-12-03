@@ -1,11 +1,11 @@
 #pragma once
 
 #include <string>
-#include <optional>
+#include <memory>
 
 namespace api {
 
-struct ErrorInfo {
+struct ErrorResponse {
   int code;
   std::string message;
 };
@@ -13,30 +13,37 @@ struct ErrorInfo {
 template <typename T>
 struct ApiResponse {
   bool success;
-  std::optional<T> data;
-  std::optional<ErrorInfo> err;
+  T data;
+  ErrorResponse error;
 
-  static ApiResponse ok(const T& data) {
-    return ApiResponse{true, data, std::nullopt};
+  static ApiResponse success_response(const T& response_data) {
+    return ApiResponse{true, response_data, {0, ""}};
   }
 
-  static ApiResponse error_response(int code, const std::string& message) {
-    return ApiResponse{false, std::nullopt, ErrorInfo{code, message}};
+  static ApiResponse error_response(int error_code, const std::string& message) {
+    return ApiResponse{false, T(), {error_code, message}};
   }
 };
 
 template <>
 struct ApiResponse<void> {
   bool success;
-  std::optional<ErrorInfo> err;
+  ErrorResponse error;
 
-  static ApiResponse ok() {
-    return ApiResponse{true, std::nullopt};
+  static ApiResponse success_response() {
+    return ApiResponse{true, {0, ""}};
   }
 
-  static ApiResponse error_response(int code, const std::string& message) {
-    return ApiResponse{false, ErrorInfo{code, message}};
+  static ApiResponse error_response(int error_code, const std::string& message) {
+    return ApiResponse{false, {error_code, message}};
   }
 };
 
-} // namespace api
+struct PaginatedResponse {
+  int total;
+  int page;
+  int page_size;
+  int total_pages;
+};
+
+}  // namespace api

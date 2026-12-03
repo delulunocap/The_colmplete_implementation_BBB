@@ -1,1 +1,7 @@
-// Stub: rule_controller
+#include "${file}.hpp"
+
+namespace api {
+
+// TODO: Implement controller
+
+}  // namespace api

@@ -1,1 +1,7 @@
-// Stub: event_controller
+#include "${file}.hpp"
+
+namespace api {
+
+// TODO: Implement controller
+
+}  // namespace api
