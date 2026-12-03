@@ -30,11 +30,7 @@ add_library(config
   config/string_catalog.cpp
 )
 target_include_directories(config PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-if(nlohmann_json_FOUND)
-  target_link_libraries(config common models yaml-cpp nlohmann_json::nlohmann_json)
-else()
-  target_link_libraries(config common models yaml-cpp)
-endif()
+target_link_libraries(config common models yaml-cpp)
 
 # Database layer (depends on common, models)
 add_library(database

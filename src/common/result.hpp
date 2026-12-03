@@ -16,6 +16,7 @@ enum class ErrorCode {
   ALREADY_EXISTS = 4,
   TIMEOUT = 5,
   INTERNAL_ERROR = 6,
+  INVALID_STATE = 7,
 
   // Sensor errors
   SENSOR_POLL_FAILED = 100,
